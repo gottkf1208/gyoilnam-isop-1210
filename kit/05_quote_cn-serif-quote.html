@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>큰 명조 인용</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f3eee6}</style>
+</head>
+<body>
+<!-- 쿼카 모션랩 · 큰 명조 인용 (Serif Quote) -->
+<!-- 글꼴: G마켓 산스 (OFL) · 프리텐다드 (OFL) · 함렛 (OFL) · 눈누(noonnu.cc)의 무료 한글 글꼴 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Noto+Sans+KR:wght@100..900&family=Hahmlet:wght@100..900&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+@font-face{font-family:'GmarketSans';font-style:normal;font-weight:300;font-display:swap;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansLight.woff) format('woff')}@font-face{font-family:'GmarketSans';font-style:normal;font-weight:500;font-display:swap;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansMedium.woff) format('woff')}@font-face{font-family:'GmarketSans';font-style:normal;font-weight:700;font-display:swap;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff) format('woff')}
+</style>
+<div id="qm-cn-serif-quote" style="width:100%;max-width:calc(100vh * 0.8)"></div>
+<script>
+(function () {
+  // ① 설정: 여기만 고치면 됩니다
+  const CONFIG = {
+    speed: 1,          // 속도 (1 = 기본, 2 = 두 배)
+    bg: '#f3eee6',     // 배경색 ('transparent'로 바꾸면 투명)
+    colors: ['#ffffff', '#efe7dd', '#e2d5c6', '#c9b8a6', '#8c7a69', '#ff3d84', '#1f3460', '#1a1714'],   // 색 8개: 밝은 색 → 진한 색 ([5] 포인트 색, [7] 글자색)
+    ratio: '4 / 5'     // 화면 비율 (가로 / 세로)
+  };
+
+  // ② 모션: 큰 명조 인용
+  function slKit(api) {
+    const clamp = x => Math.max(0, Math.min(1, x));
+    const W = api.W, H = api.H, u = api.u, wide = W / H > 1.2, tall = H / W > 1.2;
+    api.root.style.fontSynthesis = 'none';   // 굵기가 하나뿐인 글꼴(검은고딕 등)을 고르면 억지로 굵게 그리지 않게
+    // 뒤에 어두운 배경을 깔았는데(투명 배경) 포인트 색까지 진하면 채움·강조 글자가 묻힘 → 포인트 색을 밝은 변주 색으로 바꿔 씀
+    { const L = c => /^#[0-9a-f]{6}$/i.test(c) ? (parseInt(c.slice(1, 3), 16) * 299 + parseInt(c.slice(3, 5), 16) * 587 + parseInt(c.slice(5, 7), 16) * 114) / 1000 : 0;
+      if (api.clear && api.on(api.bg) === '#ffffff' && L(api.accent) < 120) api.accent = L(api.tone(1)) > 150 ? api.tone(1) : '#ffffff'; }
+    const sk = {
+      W: W, H: H, u: u, wide: wide, tall: tall,
+      face: name => `'${name}','Pretendard Variable','Pretendard',sans-serif`,
+      clamp: clamp,
+      seg: (t, a, b) => clamp((t - a) / (b - a)),
+      mix: (a, b, p) => a + (b - a) * p,
+      out: x => 1 - Math.pow(1 - clamp(x), 4),
+      expo: x => { x = clamp(x); return x >= 1 ? 1 : 1 - Math.pow(2, -10 * x); },
+      io: x => { x = clamp(x); return x < 0.5 ? 8 * x * x * x * x : 1 - Math.pow(-2 * x + 2, 4) / 2; },
+      // 안전 여백: 화면 가장자리에서 글자가 떨어질 거리 (px)
+      pad: { x: W * (tall ? 0.08 : 0.065), y: H * (tall ? 0.06 : 0.085) },
+      // 글자 크기 단계 (화면 짧은 변 기준). 발표 화면에서 뒤에서도 읽히는 크기
+      size: { hero: u * 0.13, title: u * 0.082, sub: u * 0.042, body: u * 0.036, small: u * 0.026, label: u * 0.022 },
+      // '다음 효과' 단계. steps = 단계 수(0부터), gap = 미리보기에서 한 단계가 머무는 시간(초), hold = 다 펼친 뒤 머무는 시간(초)
+      // 돌려주는 값 { step: 지금 펼쳐지는 단계, local: 그 단계가 시작된 뒤 지난 초, leave: 미리보기 끝에서 사라지는 정도 0~1, of(k, dur, ease) }
+      //   of(k, dur, ease): k번째 단계의 진행 0~1 (이미 지난 단계 1, 지금 단계는 local/dur, 아직이면 0)
+      // 발표기(모션 PPT)에서는 '다음 효과'를 누를 때마다 step이 하나씩 오르고, 미리보기·썸네일·영상에서는 시간표대로 저절로 오릅니다
+      cue(t, steps, gap, hold) {
+        gap = gap || 0.9; hold = hold == null ? 2.4 : hold;
+        let step, local, leave = 0;
+        if (api.cue) { step = Math.max(0, Math.min(steps - 1, api.cue.step)); local = Math.max(0, t - (api.cue.at || 0)); }
+        else {
+          const loop = steps * gap + hold + 0.6, tt = ((t % loop) + loop) % loop;
+          step = Math.min(steps - 1, Math.floor(tt / gap)); local = tt - step * gap;
+          leave = sk.io(sk.seg(tt, loop - 0.6, loop));
+        }
+        return { step: step, local: local, leave: leave, of: (k, dur, ease) => k < step ? 1 : k > step ? 0 : (ease || sk.expo)(local / (dur || 0.7)) };
+      },
+      // 미리보기 한 바퀴 길이(초): cue와 같은 계산 (LOOP 상수 대신 frame.loop로 알려 줄 때)
+      loopOf: (steps, gap, hold) => steps * (gap || 0.9) + (hold == null ? 2.4 : hold) + 0.6,
+      // 글자 상자 하나 (줄 간격·자간을 직접 적어 영상 저장에서도 같게)
+      text(parent, str, css) {
+        const el = document.createElement('div');
+        el.textContent = str;
+        el.style.cssText = 'position:absolute;white-space:pre-line;word-break:keep-all;' + (css || '');
+        parent.appendChild(el);
+        return el;
+      },
+      // 가림막 안에서 올라오는 글자 (줄 단위). 돌려주는 값 { el, set(p) }
+      rise(parent, str, css) {
+        const mask = document.createElement('div'), core = document.createElement('div');
+        mask.style.cssText = 'position:absolute;overflow:hidden;padding:.12em 0;margin:-.12em 0;' + (css || '');
+        core.style.cssText = 'white-space:pre-line;word-break:keep-all;will-change:transform;';
+        core.textContent = str;
+        mask.appendChild(core);
+        parent.appendChild(mask);
+        return { el: mask, core: core, set: p => { core.style.transform = `translate3d(0,${(1 - p) * 110}%,0)`; mask.style.opacity = p > 0 ? 1 : 0; } };
+      },
+      // 은은한 바탕: 부드러운 빛 웅덩이 몇 개 + 아주 작은 빛 알갱이 (투명 배경이면 만들지 않음). 돌려주는 값: t를 받는 갱신 함수
+      ambient(parent, opts) {
+        if (api.clear) return () => {};
+        const o = Object.assign({ glows: 3, dots: 14, color: api.accent, light: '#ffffff', alpha: 0.18 }, opts || {}), r = api.rand(11);
+        const layer = document.createElement('div');
+        layer.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;pointer-events:none;';
+        parent.appendChild(layer);
+        const glows = Array.from({ length: o.glows }, (_, i) => {
+          const el = document.createElement('div'), s = u * (0.6 + r() * 0.5);
+          el.style.cssText = `position:absolute;left:0;top:0;width:${s}px;height:${s}px;margin:${-s / 2}px 0 0 ${-s / 2}px;border-radius:50%;background:radial-gradient(closest-side,${i % 2 ? o.light : o.color},rgba(0,0,0,0));opacity:${o.alpha};`;
+          layer.appendChild(el);
+          return { el: el, x: r(), y: r(), a: r() * 6.28, sp: 0.03 + r() * 0.04 };
+        });
+        const dots = Array.from({ length: o.dots }, () => {
+          const el = document.createElement('div'), s = Math.max(1.5, u * (0.003 + r() * 0.004));
+          el.style.cssText = `position:absolute;left:0;top:0;width:${s}px;height:${s}px;border-radius:50%;background:${o.light};box-shadow:0 0 ${s * 3}px ${o.light};`;
+          layer.appendChild(el);
+          return { el: el, x: r(), y: r(), a: r() * 6.28, sp: 0.2 + r() * 0.5 };
+        });
+        return t => {
+          glows.forEach(g => { g.el.style.transform = `translate(${(g.x + 0.08 * Math.sin(t * g.sp + g.a)) * W}px,${(g.y + 0.06 * Math.cos(t * g.sp * 0.8 + g.a)) * H}px)`; });
+          dots.forEach(d => { d.el.style.transform = `translate(${d.x * W + Math.sin(t * d.sp * 0.4 + d.a) * u * 0.02}px,${d.y * H + Math.cos(t * d.sp * 0.3 + d.a) * u * 0.02}px)`; d.el.style.opacity = (0.25 + 0.6 * (0.5 + 0.5 * Math.sin(t * d.sp + d.a))).toFixed(3); });
+        };
+      },
+      // 바탕이 어두운가 (흰 글자를 쓰는 바탕. 투명 배경도 어두운 장면 위에 얹는다고 보고 흰 글자)
+      dark: api.on(api.bg) === '#ffffff',
+      // 화면 가득한 한 겹 (자리 잡기 기준)
+      layer(parent, css) {
+        const el = document.createElement('div');
+        el.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;' + (css || '');
+        parent.appendChild(el);
+        return el;
+      },
+      // 네 갈래 별빛 하나 (반짝임). 자리는 transform으로: translate(x,y) — 별의 가운데가 (x,y)에 옵니다
+      star(parent, px, color) {
+        const NS = 'http://www.w3.org/2000/svg', el = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path');
+        el.setAttribute('viewBox', '-10 -10 20 20'); el.setAttribute('width', px); el.setAttribute('height', px);
+        el.style.cssText = `position:absolute;left:${-px / 2}px;top:${-px / 2}px;overflow:visible;pointer-events:none;opacity:0;`;
+        p.setAttribute('d', 'M0 -10 C0.7 -2.4 2.4 -0.7 10 0 C2.4 0.7 0.7 2.4 0 10 C-0.7 2.4 -2.4 0.7 -10 0 C-2.4 -0.7 -0.7 -2.4 0 -10 Z');
+        p.setAttribute('fill', color || '#ffffff');
+        el.appendChild(p); parent.appendChild(el);
+        return el;
+      },
+      // 무대 빛 (키노트 결): 밝은 바탕은 한쪽에 은은한 그늘과 포인트 색 빛, 어두운 바탕은 위에서 내려오는 조명 + 아주 작은 별빛.
+      // 투명 배경이면 그리지 않음. opts: { x, y: 빛의 자리 0~1, sparks: 별빛 수 }. 돌려주는 값: t를 받는 갱신 함수
+      aura(parent, opts) {
+        if (api.clear) return () => {};
+        const o = Object.assign({ x: 0.82, y: 0.12, sparks: null }, opts || {}), dk = api.on(api.bg) === '#ffffff', r = api.rand(5), big = Math.max(W, H);
+        const layer = sk.layer(parent, 'overflow:hidden;pointer-events:none;');
+        const blob = (s, bg, a) => { const el = document.createElement('div'); el.style.cssText = `position:absolute;left:0;top:0;width:${s}px;height:${s}px;margin:${-s / 2}px 0 0 ${-s / 2}px;border-radius:50%;background:radial-gradient(closest-side,${bg},rgba(0,0,0,0));opacity:${a};`; layer.appendChild(el); return el; };
+        const lamp = blob(big * 1.25, dk ? '#ffffff' : api.tone(1), dk ? 0.1 : 0.55);
+        const tint = blob(big * 0.9, api.accent, dk ? 0.2 : 0.09);
+        const n = o.sparks == null ? (dk ? 16 : 0) : o.sparks;
+        const sparks = Array.from({ length: n }, () => {
+          const s = Math.max(1.4, u * (0.0025 + r() * 0.0035)), el = document.createElement('div');
+          el.style.cssText = `position:absolute;left:${r() * W}px;top:${r() * H}px;width:${s}px;height:${s}px;border-radius:50%;background:#ffffff;box-shadow:0 0 ${s * 3}px rgba(255,255,255,.8);`;
+          layer.appendChild(el);
+          return { el: el, a: r() * 6.28, sp: 0.4 + r() * 0.9 };
+        });
+        return t => {
+          lamp.style.transform = `translate(${(o.x + 0.04 * Math.sin(t * 0.13)) * W}px,${(o.y + 0.05 * Math.cos(t * 0.11)) * H}px)`;
+          tint.style.transform = `translate(${(1 - o.x + 0.06 * Math.cos(t * 0.09)) * W}px,${(1 - o.y * 0.6 + 0.04 * Math.sin(t * 0.12)) * H}px)`;
+          sparks.forEach(d => { const k = 0.5 + 0.5 * Math.sin(t * d.sp + d.a); d.el.style.opacity = (0.08 + 0.7 * k * k * k).toFixed(3); });
+        };
+      },
+      // 가는 선 하나 (x, y에서 len만큼). 그어지는 동안 끝에 작은 별빛. o: { v: 세로, color, alpha, w: 두께, spark: false면 별빛 없음 }
+      // 돌려주는 값 { el, set(p) } — p 0~1 그어진 정도
+      hair(parent, x, y, len, o) {
+        o = o || {};
+        const v = !!o.v, th = o.w || Math.max(1, u * 0.0024), el = document.createElement('div');
+        el.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${v ? th : len}px;height:${v ? len : th}px;background:${o.color || api.fg};opacity:${o.alpha == null ? 0.24 : o.alpha};transform-origin:${v ? '50% 0' : '0 50%'};transform:scale(0);`;
+        parent.appendChild(el);
+        const star = o.spark === false ? null : sk.star(parent, u * 0.034, o.spark || (api.on(api.bg) === '#ffffff' ? '#ffffff' : api.accent));
+        return {
+          el: el,
+          set(p) {
+            p = clamp(p);
+            el.style.transform = v ? `scaleY(${p})` : `scaleX(${p})`;
+            if (!star) return;
+            const k = p > 0 && p < 1 ? Math.sin(p * Math.PI) : 0;
+            star.style.opacity = k.toFixed(3);
+            star.style.transform = `translate(${v ? x + th / 2 : x + len * p}px,${v ? y + len * p : y + th / 2}px) scale(${(0.3 + 0.7 * k).toFixed(3)}) rotate(${(p * 120).toFixed(1)}deg)`;
+          }
+        };
+      },
+      // 글자 위를 한 번 훑고 지나가는 빛 (글자 모양대로). base: 글자색, band: 빛 색. 돌려주는 값: set(p) — p 0~1 지나간 정도
+      shine(el, base, band) {
+        const s = el.style;
+        s.color = 'transparent'; s.webkitTextFillColor = 'transparent';
+        s.backgroundImage = `linear-gradient(100deg,rgba(0,0,0,0) 40%,${band} 50%,rgba(0,0,0,0) 60%),linear-gradient(${base},${base})`;
+        s.backgroundSize = '250% 100%,100% 100%'; s.backgroundRepeat = 'no-repeat';
+        s.webkitBackgroundClip = 'text'; s.backgroundClip = 'text';
+        const set = p => { s.backgroundPosition = `${((1 - clamp(p)) * 100).toFixed(2)}% 0,0 0`; };
+        set(0);
+        return set;
+      },
+      // 바탕에 맞는 반짝임 색 (밝은 바탕: 흰빛, 어두운 바탕: 포인트 색)
+      gleam: () => api.on(api.bg) === '#ffffff' ? api.accent : 'rgba(255,255,255,.9)',
+      // 숫자가 굴러 올라오는 글자 (숫자 칸 폭 고정). 돌려주는 값 { el, set(p) }
+      roll(parent, str, css) {
+        const box = document.createElement('div');
+        box.style.cssText = 'position:absolute;display:flex;white-space:nowrap;font-variant-numeric:tabular-nums;' + (css || '');
+        const cols = Array.from(String(str)).map(ch => {
+          const d = '0123456789'.indexOf(ch), cell = document.createElement('span');
+          cell.style.cssText = 'display:block;position:relative;overflow:hidden;height:1.08em;line-height:1.08em;';
+          box.appendChild(cell);
+          if (d < 0) { cell.textContent = ch; return null; }
+          const strip = document.createElement('span'), n = 10 + d;
+          strip.style.cssText = 'display:block;will-change:transform;';
+          for (let k = 0; k <= n; k++) { const s = document.createElement('span'); s.style.cssText = 'display:block;height:1.08em;text-align:center;'; s.textContent = k % 10; strip.appendChild(s); }
+          cell.appendChild(strip);
+          return { strip: strip, n: n };
+        });
+        parent.appendChild(box);
+        const digits = cols.filter(Boolean);
+        const st = digits.length > 1 ? Math.min(0.1, 0.25 / (digits.length - 1)) : 0;   // 자릿수가 많아도 p=1에서 모든 자리가 끝까지 서도록
+        return { el: box, set(p) { digits.forEach((c, i) => { const q = sk.expo(sk.seg(p, i * st, 0.75 + i * st)); c.strip.style.transform = `translateY(${(-q * c.n * 1.08).toFixed(4)}em)`; }); } };
+      },
+      // 글자 상자가 maxW보다 넓으면 글자 크기를 줄여 맞춤 (min: 가장 작게 줄일 배율)
+      fit(el, maxW, min) {
+        const w = el.scrollWidth, fs = parseFloat(el.style.fontSize) || parseFloat(getComputedStyle(el).fontSize);
+        if (w > maxW && fs) el.style.fontSize = Math.max(fs * (min || 0.45), fs * maxW / w) + 'px';
+        return el;
+      },
+      // 문장 안의 강조할 말(key)에 형광 띠를 깔 수 있게 나눠 넣음. 돌려주는 값: 강조 조각들 [span] (set으로 띠 길이 조절: mark(spans, p))
+      keyed(parent, str, key, css) {
+        const el = document.createElement('div');
+        el.style.cssText = 'position:absolute;white-space:pre-line;word-break:keep-all;' + (css || '');
+        const spans = [];
+        String(str).split(key && str.indexOf(key) >= 0 ? key : '\u0000').forEach((part, i, all) => {
+          el.appendChild(document.createTextNode(part));
+          if (i < all.length - 1) { const s = document.createElement('span'); s.textContent = key; s.style.cssText = 'background-repeat:no-repeat;background-position:0 88%;background-size:0% 34%;'; el.appendChild(s); spans.push(s); }
+        });
+        parent.appendChild(el);
+        return { el: el, keys: spans };
+      },
+      mark(spans, p, color) { spans.forEach(s => { s.style.backgroundImage = `linear-gradient(${color},${color})`; s.style.backgroundSize = `${(clamp(p) * 100).toFixed(2)}% 34%`; }); },
+      // ---- 쿼카 강의 결: 흰 바탕 + 포인트 색 '채움'(띠·알약·번호 원·상자) + 빨간 펜 표시 ----
+      // 색 밝기 0~255
+      lum: c => /^#[0-9a-f]{6}$/i.test(c) ? (parseInt(c.slice(1, 3), 16) * 299 + parseInt(c.slice(3, 5), 16) * 587 + parseInt(c.slice(5, 7), 16) * 114) / 1000 : 0,
+      // 포인트 색을 글자로 쓸 때 (밝은 바탕 위 연한 포인트 색은 큰 글자에만. 작은 글자는 이 색)
+      acText() { return !sk.dark && sk.lum(api.accent) > 170 ? api.ink : sk.dark && sk.lum(api.accent) < 120 ? (sk.lum(api.tone(1)) > 150 ? api.tone(1) : api.fg) : api.accent; },   // 어두운 바탕에 진한 포인트 색이면 밝은 색으로
+      // 펜 색 (빨간 펜 동그라미·화살표): 색 8개 중 [6]
+      pen: () => api.deep,
+      // 알약 꼬리표 ('1차시' 같은). dark: 검정 알약에 포인트 색 글자. 돌려주는 값: 요소
+      tag(parent, str, css, dark) {
+        const el = document.createElement('div'), ink = sk.dark ? '#ffffff' : api.ink;
+        el.textContent = str;
+        el.style.cssText = `position:absolute;white-space:nowrap;padding:.5em 1.1em .46em;border-radius:999px;font:700 ${u * 0.024}px/1 ${sk.face('Pretendard Variable')};letter-spacing:-0.01em;` +
+          (dark ? `background:${ink};color:${sk.lum(api.accent) > 150 !== sk.dark ? api.accent : sk.dark ? api.ink : '#ffffff'};` : `background:${api.accent};color:${api.on(api.accent)};`) + (css || '');
+        parent.appendChild(el);
+        return el;
+      },
+      // 번호 원 (포인트 색 채움 + 굵은 번호). 가운데가 (x, y)
+      badge(parent, txt, size, x, y) {
+        const el = document.createElement('div');
+        el.textContent = txt;
+        el.style.cssText = `position:absolute;left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px;border-radius:50%;background:${api.accent};color:${api.on(api.accent)};display:flex;align-items:center;justify-content:center;font:800 ${size * 0.44}px/1 ${sk.face('Pretendard Variable')};letter-spacing:-0.02em;font-variant-numeric:tabular-nums;`;
+        parent.appendChild(el);
+        return el;
+      },
+      // 오른쪽 굵은 띠 + (발표 중이면) 왼쪽 아래 쪽 번호. 돌려주는 값: set(p)
+      chrome(parent) {
+        const bw = Math.max(5, W * 0.011), bar = document.createElement('div');
+        bar.style.cssText = `position:absolute;right:0;top:0;width:${bw}px;height:100%;background:${api.accent};transform-origin:50% 0;`;
+        parent.appendChild(bar);
+        let pg = null;
+        if (api.page) {
+          pg = document.createElement('div');
+          pg.textContent = String(api.page).padStart(2, '0');
+          pg.style.cssText = `position:absolute;left:0;bottom:${H * 0.04}px;padding:${u * 0.006}px ${u * 0.016}px ${u * 0.006}px ${sk.pad.x * 0.55}px;background:${api.accent};color:${api.on(api.accent)};font:700 ${u * 0.018}px/1 ${sk.face('Pretendard Variable')};font-variant-numeric:tabular-nums;transform-origin:0 50%;`;
+          parent.appendChild(pg);
+        }
+        return p => { bar.style.transform = `scaleY(${sk.io(p).toFixed(4)})`; if (pg) pg.style.transform = `scaleX(${sk.expo(p).toFixed(4)})`; };
+      },
+      // 제목 머리: 위 작은 경로(crumb) · 알약(tag) · 굵은 제목 · 오른쪽 큰 포인트 낱말(key). 돌려주는 값 { set(p), bottom: 제목 아래 y }
+      head(parent, o) {
+        const body = sk.face('Pretendard Variable'), disp = sk.face('GmarketSans'), X = sk.pad.x, Y = sk.pad.y;
+        let y = Y * 0.8;
+        const crumb = o.crumb ? sk.text(parent, o.crumb, `left:${X}px;top:${y}px;font:500 ${u * 0.022}px/1.2 ${body};letter-spacing:-0.01em;color:${api.fg};opacity:0;`) : null;
+        if (crumb) y += u * 0.05;
+        const tag = o.tag ? sk.tag(parent, o.tag, `left:${X}px;top:${y}px;transform-origin:0 50%;`) : null;
+        if (tag) y += u * 0.062;
+        const ts = o.size || u * 0.07;
+        const title = sk.rise(parent, o.title, `left:${X}px;top:${y}px;font:700 ${ts}px/1.2 ${disp};letter-spacing:-0.03em;color:${api.fg};`);
+        const keyW = o.key ? W * 0.32 : 0;
+        sk.fit(title.core, W - X * 2 - keyW);
+        const key = o.key ? sk.text(parent, o.key, `right:${X + Math.max(5, W * 0.011)}px;top:${y + ts * 1.2 - u * 0.095}px;text-align:right;font:700 ${u * 0.088}px/1.15 ${disp};letter-spacing:-0.02em;color:${api.accent};opacity:0;transform-origin:100% 80%;white-space:nowrap;`) : null;
+        if (key) sk.fit(key, keyW);
+        const burst = o.key ? sk.burst(parent, W - X - Math.max(5, W * 0.011), y + ts * 1.2 - u * 0.1, u * 0.05, -30) : null;
+        return {
+          bottom: y + ts * 1.2,
+          set(p) {
+            if (crumb) crumb.style.opacity = (sk.seg(p, 0, 0.4) * 0.55).toFixed(3);
+            if (tag) { const k = sk.seg(p, 0, 0.35); tag.style.transform = `scale(${k <= 0 ? 0 : api.spring(k).toFixed(3)})`; }
+            title.set(sk.expo(sk.seg(p, 0.08, 0.7)));
+            if (key) { const k = sk.seg(p, 0.45, 0.85); key.style.opacity = k > 0 ? 1 : 0; key.style.transform = `scale(${k <= 0 ? 0.6 : (0.6 + 0.4 * api.spring(k)).toFixed(3)})`; }
+            if (burst) burst(sk.seg(p, 0.7, 1));
+          }
+        };
+      },
+      // 강조 표시 세 줄 ( \ | / 처럼 튀어나오는 짧은 선). (x, y)에서 angle(도) 쪽으로. 돌려주는 값: set(p)
+      burst(parent, x, y, len, angle) {
+        const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+        svg.setAttribute('width', 10); svg.setAttribute('height', 10);
+        svg.style.cssText = `position:absolute;left:${x}px;top:${y}px;overflow:visible;`;
+        const lines = [-28, 0, 28].map(d => {
+          const a = (angle + d) * Math.PI / 180, l = document.createElementNS(NS, 'line');
+          l.setAttribute('stroke', api.accent); l.setAttribute('stroke-width', Math.max(2.5, u * 0.007)); l.setAttribute('stroke-linecap', 'round');
+          svg.appendChild(l);
+          return { l: l, c: Math.cos(a), s: Math.sin(a) };
+        });
+        parent.appendChild(svg);
+        return p => {
+          const a = len * 0.35 + len * 0.25 * sk.expo(p), b = a + len * 0.55 * Math.sin(Math.PI * Math.min(1, p * 1.4)) * (p >= 1 ? 0.75 : 1) + (p >= 1 ? len * 0.15 : 0);
+          lines.forEach(o => { o.l.setAttribute('x1', (o.c * a).toFixed(1)); o.l.setAttribute('y1', (o.s * a).toFixed(1)); o.l.setAttribute('x2', (o.c * b).toFixed(1)); o.l.setAttribute('y2', (o.s * b).toFixed(1)); });
+          svg.style.opacity = p > 0 ? 1 : 0;
+        };
+      },
+      // 손으로 그린 동그라미 (빨간 펜). 상자 (x, y, w, h)를 둘러쌈. 돌려주는 값 { el, set(p) } — p 0~1 그려진 정도
+      ring(parent, x, y, w, h, o) {
+        o = o || {};
+        const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path'), r = api.rand(o.seed || 17);
+        svg.setAttribute('width', 10); svg.setAttribute('height', 10);
+        svg.style.cssText = 'position:absolute;left:0;top:0;overflow:visible;pointer-events:none;';
+        const cx = x + w / 2, cy = y + h / 2, rx = w / 2 + u * 0.03, ry = h / 2 + (o.py != null ? o.py : u * 0.022), a0 = -2.6 + r() * 0.4, turn = Math.PI * 2 * 1.12, n = 90, pts = [];
+        for (let i = 0; i <= n; i++) {
+          const k = i / n, a = a0 + turn * k, wob = 1 + 0.035 * Math.sin(a * 3 + r() * 0.3) + (k > 0.85 ? 0.06 * (k - 0.85) / 0.15 : 0);
+          pts.push([cx + Math.cos(a) * rx * wob, cy + Math.sin(a) * ry * wob * (1 - 0.04 * k)]);
+        }
+        let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+        path.setAttribute('d', 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L'));
+        path.setAttribute('fill', 'none'); path.setAttribute('stroke', o.color || sk.pen()); path.setAttribute('stroke-width', o.w || Math.max(2.5, u * 0.0065));
+        path.setAttribute('stroke-linecap', 'round'); path.setAttribute('stroke-linejoin', 'round');
+        path.setAttribute('stroke-dasharray', L.toFixed(1)); path.setAttribute('stroke-dashoffset', L.toFixed(1));
+        svg.appendChild(path); parent.appendChild(svg);
+        return { el: svg, set: p => { svg.style.opacity = p > 0 ? 1 : 0; path.setAttribute('stroke-dashoffset', (L * (1 - clamp(p))).toFixed(1)); } };
+      },
+      // 손으로 그린 화살표 (빨간 펜). from → to, bend: 휘는 정도. 돌려주는 값 { set(p) }
+      arrow(parent, x1, y1, x2, y2, o) {
+        o = o || {};
+        const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), body = document.createElementNS(NS, 'path'), tip = document.createElementNS(NS, 'path');
+        svg.setAttribute('width', 10); svg.setAttribute('height', 10);
+        svg.style.cssText = 'position:absolute;left:0;top:0;overflow:visible;pointer-events:none;';
+        const bend = o.bend == null ? 0.25 : o.bend, mx = (x1 + x2) / 2 - (y2 - y1) * bend, my = (y1 + y2) / 2 + (x2 - x1) * bend;
+        body.setAttribute('d', `M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}`);
+        const ang = Math.atan2(y2 - my, x2 - mx), hl = u * 0.028;
+        tip.setAttribute('d', `M${x2 - Math.cos(ang - 0.5) * hl} ${y2 - Math.sin(ang - 0.5) * hl} L${x2} ${y2} L${x2 - Math.cos(ang + 0.5) * hl} ${y2 - Math.sin(ang + 0.5) * hl}`);
+        [body, tip].forEach(e => { e.setAttribute('fill', 'none'); e.setAttribute('stroke', o.color || sk.pen()); e.setAttribute('stroke-width', o.w || Math.max(2.5, u * 0.0065)); e.setAttribute('stroke-linecap', 'round'); e.setAttribute('stroke-linejoin', 'round'); svg.appendChild(e); });
+        let L = 0, px = x1, py = y1; for (let i = 1; i <= 30; i++) { const k = i / 30, qx = (1 - k) * (1 - k) * x1 + 2 * (1 - k) * k * mx + k * k * x2, qy = (1 - k) * (1 - k) * y1 + 2 * (1 - k) * k * my + k * k * y2; L += Math.hypot(qx - px, qy - py); px = qx; py = qy; }
+        body.setAttribute('stroke-dasharray', L.toFixed(1)); body.setAttribute('stroke-dashoffset', L.toFixed(1));
+        parent.appendChild(svg);
+        return { set: p => { svg.style.opacity = p > 0 ? 1 : 0; body.setAttribute('stroke-dashoffset', (L * (1 - sk.seg(p, 0, 0.8))).toFixed(1)); tip.style.opacity = p >= 0.8 ? 1 : 0; } };
+      },
+      // 요소가 화면(모션 상자) 안 어디에 있나 { x, y, w, h } — 바깥에서 크기를 줄여 보여 줘도 원래 px로 돌려줌
+      rect(el) { const r = el.getBoundingClientRect(), s = api.root.getBoundingClientRect(), k = s.width / W || 1; return { x: (r.left - s.left) / k, y: (r.top - s.top) / k, w: r.width / k, h: r.height / k }; },
+      // 목록에서 빈 칸은 뺌 (문구 칸을 비우면 그 항목·단계가 사라지게). [이름, 설명] 꼴이면 이름이 빈 것을 뺌
+      keep: list => (list || []).filter(x => String(Array.isArray(x) ? x[0] : x).trim() !== ''),
+      // 글자 자리를 재야 하는 장치(펜 동그라미·화살표)는 처음 그려질 때 만듦 (글꼴이 다 들어온 뒤에 재도록). make: () => ({ set(p) })
+      later(make) { let r = null; return p => { if (p > 0 && !r) r = make(); if (r) r.set(p); }; },
+      // 캐러셀 카드 머리: 왼쪽 시리즈 이름, 오른쪽 쪽 번호, 아래 가는 선. 돌려주는 값 { line } (선은 set(p)로 그음)
+      cardTop(parent, series, page) {
+        const body = sk.face('Pretendard Variable'), X = sk.pad.x, Y = sk.pad.y, fs = u * 0.026;
+        if (series) sk.text(parent, series, `left:${X}px;top:${Y}px;font:700 ${fs}px/1.2 ${body};letter-spacing:.08em;color:${api.fg};opacity:.62;`);
+        if (page) sk.text(parent, page, `right:${X}px;top:${Y}px;text-align:right;font:600 ${fs}px/1.2 ${body};letter-spacing:.04em;font-variant-numeric:tabular-nums;color:${api.fg};opacity:.62;`);
+        return { line: sk.hair(parent, X, Y + fs * 1.9, W - X * 2, { alpha: sk.dark ? 0.26 : 0.16, spark: false }), bottom: Y + fs * 1.9 };
+      },
+      // 되풀이 모션의 한 바퀴 안 시각 (0 ~ loop)
+      wrap: (t, loop) => ((t % loop) + loop) % loop,
+      // 한 바퀴 안에서 a초에 차오르고 b초에 사라지는 값 0~1 (이음매 없이 되풀이할 때)
+      pulse(tt, a, dur, b, out) { return sk.expo(sk.seg(tt, a, a + dur)) * (1 - sk.io(sk.seg(tt, b, b + (out || 0.5)))); },
+      // 유리 카드 CSS (backdrop-filter 없이). dark: 어두운 바탕 위
+      glass: dark => dark
+        ? 'background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.12),0 24px 48px -18px rgba(0,0,0,.55);'
+        : 'background:linear-gradient(160deg,rgba(255,255,255,.96),rgba(255,255,255,.74));box-shadow:inset 0 1px 0 #ffffff,inset 0 0 0 1px rgba(255,255,255,.8),0 24px 48px -22px rgba(18,22,36,.32),0 2px 6px rgba(18,22,36,.06);'
+    };
+    return sk;
+  }
+
+  function cn8Kit(api, sk) {
+    const W = sk.W, H = sk.H, u = sk.u, NS = 'http://www.w3.org/2000/svg';
+    const k = {
+      NS: NS,
+      TAU: Math.PI * 2,
+      low: H / W < 1.1,   // 정사각·가로처럼 키가 낮은 판
+      // 한 바퀴 안의 시각 tt(초)와 위상 ph(0~2π)
+      clock(t, loop) { const tt = sk.wrap(t, loop); return { tt: tt, ph: tt / loop * Math.PI * 2 }; },
+      // #rrggbb 색에 투명도를 섞은 rgba (그 밖의 색은 그대로)
+      rgba(c, a) { return /^#[0-9a-f]{6}$/i.test(c) ? `rgba(${parseInt(c.slice(1, 3), 16)},${parseInt(c.slice(3, 5), 16)},${parseInt(c.slice(5, 7), 16)},${a})` : c; },
+      // 투명 배경으로 저장할 때만 글자 밑에 까는 옅은 그림자 (밝은 영상·어두운 영상 어디에 얹어도 읽히게)
+      shade: api.clear ? (sk.dark ? `text-shadow:0 0 ${(u * 0.004).toFixed(1)}px rgba(0,0,0,.42),0 ${(u * 0.002).toFixed(1)}px ${(u * 0.014).toFixed(1)}px rgba(0,0,0,.5);` : `text-shadow:0 0 ${(u * 0.004).toFixed(1)}px rgba(255,255,255,.6),0 ${(u * 0.002).toFixed(1)}px ${(u * 0.014).toFixed(1)}px rgba(255,255,255,.5);`) : '',
+      // 카드 머리: 왼쪽 시리즈 이름, 오른쪽 쪽 번호, 아래 가는 선. o: { face, weight, color }. 돌려주는 값 { bottom: 선의 y }
+      top(parent, series, page, o) {
+        o = o || {};
+        const X = sk.pad.x, Y = sk.pad.y, fs = u * 0.026, face = o.face || sk.face('Pretendard Variable'), wt = o.weight || 700, c = o.color || api.fg;
+        if (series) sk.text(parent, series, `left:${X}px;top:${Y}px;max-width:${W * 0.62}px;white-space:nowrap;overflow:hidden;font:${wt} ${fs}px/1.2 ${face};letter-spacing:.08em;color:${c};opacity:.66;` + k.shade);
+        if (page) sk.text(parent, page, `right:${X}px;top:${Y}px;text-align:right;white-space:nowrap;font:${Math.max(500, wt - 100)} ${fs}px/1.2 ${face};letter-spacing:.06em;font-variant-numeric:tabular-nums;color:${c};opacity:.66;` + k.shade);
+        sk.hair(parent, X, Y + fs * 1.9, W - X * 2, { color: c, alpha: o.alpha || (sk.dark ? 0.26 : 0.16), spark: false }).set(1);
+        return { bottom: Y + fs * 1.9 };
+      },
+      // 글 상자 (\n = 줄바꿈, 칸이 좁으면 어절 단위로 저절로 줄바꿈). '*'을 붙인 어절(이어진 것끼리 한 덩어리)은 강조 조각(span)으로 감쌈. 돌려주는 값 { el, keys }
+      text(parent, str, css) {
+        const el = document.createElement('div'), keys = [];
+        el.style.cssText = 'position:absolute;white-space:pre-line;word-break:keep-all;overflow-wrap:normal;' + (css || '');
+        String(str).split('\n').forEach((line, li) => {
+          if (li) el.appendChild(document.createTextNode('\n'));
+          const words = line.split(' ');
+          let run = null;
+          words.forEach((w, i) => {
+            const key = w.length > 1 && w.charAt(0) === '*', txt = key ? w.slice(1) : w, gap = i < words.length - 1 ? ' ' : '';
+            if (key) {
+              if (!run) { run = document.createElement('span'); el.appendChild(run); keys.push(run); run.textContent = txt; }
+              else run.textContent += txt;
+              const next = words[i + 1];
+              if (next && next.length > 1 && next.charAt(0) === '*') run.textContent += gap;
+              else { run = null; if (gap) el.appendChild(document.createTextNode(gap)); }
+            } else { run = null; el.appendChild(document.createTextNode(txt + gap)); }
+          });
+        });
+        parent.appendChild(el);
+        return { el: el, keys: keys };
+      },
+      // 글 상자를 너비 w로 두고, 높이 h 안에 들어갈 때까지 글자 크기를 max에서 min 사이로 줄임. 돌려주는 값: 정한 글자 크기(px)
+      fit(el, w, h, max, min) {
+        el.style.width = w + 'px';
+        const ok = fs => { el.style.fontSize = fs + 'px'; return el.offsetHeight <= h + 0.5 && el.scrollWidth <= w + 1; };
+        if (ok(max)) return max;
+        let lo = min, hi = max;
+        if (!ok(lo)) return lo;
+        for (let i = 0; i < 12; i++) { const m = (lo + hi) / 2; if (ok(m)) lo = m; else hi = m; }
+        ok(lo);
+        return lo;
+      },
+      // 요소 상자 { x, y, w, h } (무대 기준 px. 바깥에서 줄여 보여 줘도 원래 px로)
+      pos(el) { const R = api.root.getBoundingClientRect(), E = el.getBoundingClientRect(), s = R.width / W || 1; return { x: (E.left - R.left) / s, y: (E.top - R.top) / s, w: E.width / s, h: E.height / s }; },
+      // 글자가 놓인 줄마다 { x, y, w, h (무대 기준), lx, ly (그 상자 기준) } — 위에서 아래 순서
+      lines(el, box) {
+        const R = api.root.getBoundingClientRect(), s = R.width / W || 1, B = (box || el).getBoundingClientRect(), out = [];
+        const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+          if (!n.nodeValue.trim()) continue;
+          const rg = document.createRange();
+          rg.selectNodeContents(n);
+          Array.from(rg.getClientRects()).forEach(r => {
+            if (r.width < 1) return;
+            const x = (r.left - R.left) / s, y = (r.top - R.top) / s, w = r.width / s, h = r.height / s;
+            const hit = out.find(o => Math.abs(o.y - y) < h * 0.5);
+            if (hit) { const x1 = Math.max(hit.x + hit.w, x + w); hit.x = Math.min(hit.x, x); hit.w = x1 - hit.x; hit.h = Math.max(hit.h, h); }
+            else out.push({ x: x, y: y, w: w, h: h });
+          });
+        }
+        const bx = (B.left - R.left) / s, by = (B.top - R.top) / s;
+        return out.sort((a, b) => a.y - b.y).map(o => Object.assign(o, { lx: o.x - bx, ly: o.y - by }));
+      },
+      // 가림막: 안의 core에 무엇이든 넣고 set(p)로 아래에서 올라오게 (p = 0이면 가림막 아래로 숨음)
+      mask(parent, css) {
+        const m = document.createElement('div'), core = document.createElement('div');
+        m.style.cssText = 'position:absolute;overflow:hidden;' + (css || '');
+        core.style.cssText = 'position:relative;will-change:transform;';
+        m.appendChild(core); parent.appendChild(m);
+        return { el: m, core: core, set(p) { p = sk.clamp(p); core.style.transform = `translate3d(0,${((1 - p) * 106).toFixed(2)}%,0)`; m.style.visibility = p > 0.001 ? 'visible' : 'hidden'; } };
+      },
+      // 무대 크기 svg 한 장
+      svg(parent, css) {
+        const s = document.createElementNS(NS, 'svg');
+        s.setAttribute('width', W); s.setAttribute('height', H);
+        s.style.cssText = 'position:absolute;left:0;top:0;overflow:visible;pointer-events:none;' + (css || '');
+        parent.appendChild(s);
+        return s;
+      },
+      // svg 안 선 하나. 돌려주는 값 { el, len, draw(p) } — p 0~1 그어진 정도
+      stroke(svg, d, color, w, alpha) {
+        const p = document.createElementNS(NS, 'path');
+        p.setAttribute('d', d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', color);
+        p.setAttribute('stroke-width', w); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round');
+        if (alpha != null) p.setAttribute('stroke-opacity', alpha);
+        svg.appendChild(p);
+        let L = 0;
+        try { L = p.getTotalLength(); } catch (e) { L = 0; }
+        if (!L) L = W * 2;
+        p.setAttribute('stroke-dasharray', L.toFixed(1) + ' ' + (L + 4).toFixed(1));
+        const draw = q => { q = sk.clamp(q); p.setAttribute('stroke-dashoffset', (L * (1 - q)).toFixed(1)); p.style.opacity = q > 0.002 ? 1 : 0; };
+        draw(0);
+        return { el: p, len: L, draw: draw };
+      },
+      // 손으로 그은 듯 살짝 흔들리는 가로줄 경로 (x0 → x1, 높이 y)
+      wobble(x0, x1, y, seed, amp) {
+        const r = api.rand(seed || 3), n = Math.max(2, Math.round((x1 - x0) / (u * 0.14))), a = amp == null ? u * 0.0035 : amp;
+        let d = `M${x0.toFixed(1)} ${(y + (r() - 0.5) * a).toFixed(1)}`;
+        for (let i = 1; i <= n; i++) {
+          const xa = x0 + (x1 - x0) * (i - 0.5) / n, xb = x0 + (x1 - x0) * i / n;
+          d += ` Q${xa.toFixed(1)} ${(y + (r() - 0.5) * a * 2).toFixed(1)} ${xb.toFixed(1)} ${(y + (r() - 0.5) * a - (i === n ? a * 0.8 : 0)).toFixed(1)}`;
+        }
+        return d;
+      },
+      // 글 쓰듯 드러내기: rows(lines로 잰 줄들)를 위에서부터 차례로, 줄 길이에 맞춰 p(0~1)만큼 보이게 (clip-path).
+      // 돌려주는 값: 펜 끝 자리 { x, y } (무대 기준) — 다 쓰였거나 시작 전이면 null
+      write(el, rows, p) {
+        p = sk.clamp(p);
+        if (!rows.length || p >= 1) { el.style.clipPath = 'none'; return null; }
+        if (p <= 0) { el.style.clipPath = 'inset(0 100% 100% 0)'; return null; }
+        const total = rows.reduce((a, r) => a + r.w, 0);
+        let d = p * total, i = 0;
+        while (i < rows.length - 1 && d > rows[i].w) { d -= rows[i].w; i++; }
+        const r = rows[i], dx = Math.min(d, r.w), xr = r.lx + dx, big = W * 3;
+        const y0 = i ? (rows[i - 1].ly + rows[i - 1].h + r.ly) / 2 : -big, y1 = i < rows.length - 1 ? (r.ly + r.h + rows[i + 1].ly) / 2 : big;
+        el.style.clipPath = `polygon(${-big}px ${-big}px,${big}px ${-big}px,${big}px ${y0.toFixed(1)}px,${xr.toFixed(1)}px ${y0.toFixed(1)}px,${xr.toFixed(1)}px ${y1.toFixed(1)}px,${-big}px ${y1.toFixed(1)}px)`;
+        return { x: r.x + dx, y: r.y + r.h * 0.6 };
+      }
+    };
+    return k;
+  }
+  function cnSerifQuote(api) {
+    const SERIES = '교사 사용 후기';                              // 위 작은 라벨
+    const PAGE = 'EBS AI 이솦';                                      // 쪽 번호
+    const KICKER = '';                                      // 오른쪽 위 작은 영문 (비우면 없음)
+    const QUOTE = '아이 생각을 같이 구체화하고\n이미지 뽑는 것까지,\n*하루 수업용으로 최고';       // 인용 문장 (\n = 줄바꿈, 낱말 앞 * = 포인트 색)
+    const NAME = '두목쿼카';                                    // 말한 이
+    const ROLE = '경기 쿼카연구회';                               // 말한 이 소개·말한 자리 (비우면 없음)
+    const LOOP = 8;                                              // 한 바퀴 길이(초)
+    const sk = slKit(api), k = cn8Kit(api, sk), W = sk.W, H = sk.H, u = sk.u, fg = api.fg, hi = sk.acText();
+    const face = sk.face('Pretendard Variable'), body = sk.face('Pretendard Variable');
+    const aura = sk.aura(api.root, { x: 0.86, y: 0.16 });
+    const stage = sk.layer(api.root), X = sk.pad.x, Y = sk.pad.y;
+    const top = k.top(stage, SERIES, PAGE, { face: body });
+    // 큰 여는 따옴표 (가림막 안에서 올라옴)
+    const gs = u * (k.low ? 0.3 : 0.46), gy = top.bottom + u * (k.low ? 0.03 : 0.055);
+    const gm = k.mask(stage, `left:${X - gs * 0.05}px;top:${gy}px;width:${gs * 0.8}px;height:${gs * 0.5}px;`);
+    const glyph = sk.text(gm.core, '“', `position:relative;display:block;font:700 ${gs}px/1 ${face};margin-top:${-gs * 0.1}px;color:${hi};` + k.shade);
+    const gShine = api.clear ? null : sk.shine(glyph, hi, sk.dark ? 'rgba(255,255,255,.75)' : api.tone(1));
+    if (KICKER) sk.text(stage, KICKER, `right:${X}px;top:${gy + gs * 0.08}px;white-space:nowrap;font:700 ${u * 0.024}px/1.2 ${body};letter-spacing:.3em;color:${hi};` + k.shade);
+    // 아래 말한 이 (가는 줄 + 이름 + 소개)
+    const nfs = u * 0.034, rfs = u * 0.028, ny = H - Y - nfs * 1.3 - (ROLE ? rfs * 1.4 : 0);
+    const rule = sk.hair(stage, X, ny - u * 0.05, u * 0.1, { color: hi, alpha: 1, w: Math.max(2, u * 0.0034), spark: false });
+    const name = sk.rise(stage, NAME, `left:${X}px;top:${ny}px;white-space:nowrap;font:700 ${nfs}px/1.3 ${body};letter-spacing:-0.01em;color:${fg};` + k.shade);
+    const role = ROLE ? sk.rise(stage, ROLE, `left:${X}px;top:${ny + nfs * 1.3}px;white-space:nowrap;font:400 ${rfs}px/1.4 ${body};letter-spacing:-0.01em;color:${fg};` + k.shade) : null;
+    if (role) role.core.style.opacity = 0.62;
+    // 인용 문장: 따옴표 아래 ~ 가는 줄 위 칸에 들어가게 글자 크기를 맞춤
+    const qy0 = gy + gs * 0.5 + u * (k.low ? 0.02 : 0.04), qy1 = ny - u * (k.low ? 0.09 : 0.12);
+    const q = k.text(stage, QUOTE, `left:${X}px;top:0;font:400 ${u * 0.09}px/1.3 ${face};letter-spacing:-0.035em;color:${fg};` + k.shade);
+    k.fit(q.el, W - X * 2, qy1 - qy0, u * (k.low ? 0.09 : 0.108), u * 0.045);
+    q.el.style.top = (qy0 + Math.max(0, qy1 - qy0 - q.el.offsetHeight) * 0.42) + 'px';
+    q.keys.forEach(s => { s.style.color = hi; s.style.webkitTextFillColor = hi; });
+    const qShine = api.clear ? null : sk.shine(q.el, fg, sk.dark ? 'rgba(255,255,255,.42)' : k.rgba(api.tone(3), 0.6));
+    function frame(t) {
+      const c = k.clock(t, LOOP), tt = c.tt, out = sk.io(sk.seg(tt, LOOP - 0.85, LOOP - 0.3));
+      aura(3 * Math.sin(c.ph) + 0.4);
+      gm.set(sk.expo(sk.seg(tt, 0.1, 1.0)) * (1 - out));
+      glyph.style.transform = `translateY(${(u * 0.007 * Math.sin(c.ph * 2)).toFixed(2)}px)`;
+      if (gShine) gShine(sk.seg(tt, 3.2, 4.6));
+      if (qShine) qShine(sk.seg(tt, 1.2, 2.8));
+      rule.set(sk.expo(sk.seg(tt, 0.35, 1.15)) * (1 - out));
+      name.set(sk.expo(sk.seg(tt, 0.45, 1.2)) * (1 - out));
+      if (role) role.set(sk.expo(sk.seg(tt, 0.55, 1.3)) * (1 - out));
+    }
+    frame.fonts = true;
+    return frame;
+  }
+
+  // ③ 공통 엔진: 고칠 필요 없습니다
+  function qmEngine(root, CFG, motion) {
+    // 색 8개: 가장 밝은 색 → 가장 진한 색. [0] 흰 판·밝은 글자, [1]~[4] 연한 색에서 중간 색, [5] 포인트 색, [6] 둘째 포인트 색, [7] 글자색
+    // 바꾸려면 CONFIG에 colors: ['#...', ...] 를 같은 순서로 넣으면 됩니다. 비워 두면 흰색·네이비 계열이 쓰입니다
+    const COLORS = CFG.colors || ['#ffffff', '#e8ecf3', '#cfd7e6', '#9aa8c4', '#5c7099', '#1f3460', '#6e1a2f', '#15171c'];
+    // 매번 같은 순서가 나오는 난수 (같은 seed면 같은 결과)
+    const rand = seed => () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+    // 샘플 그림: CONFIG.images가 비어 있을 때 쓰입니다. 어느 카드에 어떤 그림이 갈지는 열 때마다 섞입니다
+    const dice = rand(CFG.seed || Math.floor(Math.random() * 1e9) + 1);
+    const shift = Math.floor(dice() * 16);
+    // 내 이미지: 칸마다 하나씩(빈 칸은 null → 그 칸은 샘플 그림). 칸보다 장면의 그림 자리가 많으면 돌아가며 씀
+    const IMGS = (CFG.images || []).slice();
+    const NIMG = IMGS.some(Boolean) ? IMGS.length : 0;
+    const used = new Set(), usedArt = new Set();     // 장면이 몇 번째 그림까지 쓰는지 (사이트가 사진 칸 수를 정할 때 읽음)
+    const FONT = '"Pretendard Variable","Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif';
+    // 색의 밝기 (0 = 검정, 255 = 흰색). #rrggbb 꼴이 아니면 검정으로 봅니다
+    // 투명 배경 위에 다른 배경을 깔 때(CONFIG.under = 그 배경의 대표 색)는 그 색을 바탕으로 보고 글자색을 고릅니다
+    const light = color => color === 'transparent' && /^#[0-9a-f]{6}$/i.test(CFG.under || '') ? light(CFG.under) : /^#[0-9a-f]{6}$/i.test(color) ? (parseInt(color.slice(1, 3), 16) * 299 + parseInt(color.slice(3, 5), 16) * 587 + parseInt(color.slice(5, 7), 16) * 114) / 1000 : 0;
+    const bright = light(CFG.bg);
+    const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let frame = null, time = CFG.startAt || (still ? 4 : 0), last = 0, raf = 0, timer = 0, size = '';
+    let playing = false, seen = true, want = CFG.autoplay !== false && !still, drew = false;
+    // 랜딩페이지용: 실제 마우스·스크롤에 반응합니다 (CONFIG.live). true = 페이지에 붙여 쓸 때, 'try' = 미리보기 창(마우스가 없으면 연출대로)
+    const LIVE = CFG.live === true || CFG.live === 'try', TRY = CFG.live === 'try';
+    const live = { x: 0, y: 0, tx: 0, ty: 0, over: 0, on: false, down: 0, press: false, s: 0, ts: 0, ready: false };
+  
+    const api = {
+      root: root,
+      bg: CFG.bg,
+      clear: CFG.bg === 'transparent',              // 투명 배경으로 그리는 중 (영상 편집기에 얹을 자막 등). 이때는 화면 전체를 칠하는 바탕을 그리지 않습니다
+      fg: bright > 150 ? COLORS[7] : COLORS[0],     // 배경 위에 바로 쓰는 글자색
+      ink: COLORS[7],                               // 흰 판 위에 쓰는 글자색
+      colors: COLORS.slice(),                       // 색 8개 그대로 (배경 모션이 그라데이션 재료로 씀)
+      accent: COLORS[5],                            // 포인트 색
+      deep: COLORS[6],                              // 둘째 포인트 색
+      on: color => light(color) > 150 ? COLORS[7] : '#ffffff',   // 그 색 위에 올릴 글자색 (밝은 색 위엔 진한 글자, 진한 색 위엔 흰 글자)
+      tone: i => COLORS[1 + (i % 5 + 5) % 5],       // i번째 변주 색 (연한 색 ~ 포인트 색)
+      rand: rand,
+      font: FONT,
+      ko: text => /[\u3131-\u318e\uac00-\ud7a3]/.test(text),   // 한글이 들어 있나 (한글이 든 글줄은 한글 글꼴 하나로 씁니다)
+      count: NIMG,                                  // 넣은 이미지 칸 수 (0이면 샘플)
+      words: CFG.words || [],                       // 넣은 낱말 (글자 모션에서 사용, 비면 기본 낱말)
+      live: LIVE && !TRY,                           // 실제 페이지에서 마우스·스크롤에 반응하는 중 (미리보기 칸·영상 저장 때는 false)
+      // 발표(모션 PPT)에서 '다음 효과'를 누른 단계 { step, at }: 발표기가 채워 줌. 없으면 null (미리보기·영상은 시간표대로)
+      cue: CFG.cue || null,
+      page: CFG.page || 0,                          // 모션 PPT에서 몇 번째 장인지 (발표기가 채워 줌, 없으면 0)
+      // 마우스 자리 { x, y: 무대 안의 px, down: 누름 0~1, on: 마우스가 와 있는 정도 0~1, fake: 연출용 가짜 커서를 보일 정도 0~1 }
+      // demo: 미리보기·영상 저장 때 쓸 연출 자리 { x, y, down, on } (t로 계산해서 넘김). 실제 페이지에서는 진짜 마우스를 따라갑니다
+      pointer(demo) {
+        const d = Object.assign({ x: api.W / 2, y: api.H / 2, down: 0, on: 1 }, demo || {});
+        if (!LIVE) return { x: d.x, y: d.y, down: d.down, on: d.on, fake: 1 };
+        if (!live.ready) return TRY ? { x: d.x, y: d.y, down: d.down, on: d.on, fake: 1 } : { x: d.x, y: d.y, down: 0, on: 0, fake: 0 };
+        const k = TRY ? live.over : 1, mix = (a, b) => a + (b - a) * k;
+        return { x: mix(d.x, live.x), y: mix(d.y, live.y), down: mix(d.down, live.down), on: TRY ? mix(d.on, live.over) : live.over, fake: 1 - k };
+      },
+      // 스크롤 진행 0~1. 미리보기·영상 저장 때는 demo(t로 계산한 값), 실제 페이지에서는 이 상자(또는 CONFIG.track의 칸)가 화면을 지나는 정도
+      scroll: demo => LIVE && !TRY ? live.s : demo,
+      image: i => { used.add(i); if (!NIMG) return null; const u = IMGS[i % NIMG]; if (u) return u; const a = api.art(i, true); return a ? a.url : null; },   // i번째 이미지 주소 (없으면 null, 빈 칸이면 샘플 그림)
+      // i번째 샘플 그림 { cv, url }. 코드에 qmArt가 함께 들어 있을 때만 나옵니다 (plain: 글자 없는 그림만)
+      art: (i, plain) => { drew = true; usedArt.add(i); return typeof qmArt === 'function' ? qmArt(plain ? i : i + shift, plain) : null; },
+      // i번째 그림을 CSS background 값으로: 내 이미지가 있으면 이미지, 없으면 샘플 그림
+      paint: i => {
+        used.add(i);
+        const u = NIMG ? IMGS[i % NIMG] : null, a = u ? null : api.art(i, NIMG > 0);   // 내 사진 사이의 빈 칸은 글자 없는 샘플 사진으로
+        return u ? `url("${u}") center / cover no-repeat, #1c1c1e` : a ? `url(${a.url}) center / cover no-repeat` : `linear-gradient(145deg, ${COLORS[2]}, ${COLORS[5]})`;
+      },
+      // 숏폼 자막용 미리보기 바탕: 영상 대신 깔아 두는 흐릿한 장면 (내 이미지를 넣으면 그 그림). 투명 배경일 때는 그리지 않고 null을 돌려줍니다
+      footage(dim) {
+        if (api.clear) return null;
+        used.add(0);
+        const el = document.createElement('div'), n = IMGS[0] ? 1 : 0;
+        el.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;filter:brightness(' + (dim == null ? 0.85 : dim) + ');background:' + (n ? `url("${IMGS[0]}") center / cover no-repeat` :
+          'radial-gradient(55% 32% at 28% 26%, rgba(243,237,226,.5), rgba(243,237,226,0) 70%), radial-gradient(45% 30% at 78% 52%, rgba(154,120,110,.45), rgba(154,120,110,0) 70%), ' +
+          'radial-gradient(80% 45% at 50% 108%, rgba(31,52,96,.75), rgba(31,52,96,0) 72%), radial-gradient(40% 25% at 18% 70%, rgba(205,196,184,.28), rgba(205,196,184,0) 70%), linear-gradient(172deg, #4a4f5a, #23262d 60%, #15171c)') + ';';
+        root.appendChild(el);
+        return el;
+      },
+      // 0~1 사이 값을 부드럽게 (천천히 출발, 천천히 도착)
+      ease: x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); },
+      // 0~1 사이 값을 통통 튀게 (살짝 넘쳤다가 제자리로)
+      spring: x => { x = Math.max(0, Math.min(1, x)) - 1; return 1 + 2.70158 * x * x * x + 1.70158 * x * x; },
+      // 화면 한가운데가 (0,0,0)인 3D 공간. 숫자가 작을수록 원근감이 세집니다
+      space(perspective) {
+        root.style.perspective = perspective ? perspective + 'px' : 'none';
+        return api.group(root, 'left:50%;top:50%;');
+      },
+      // 여러 조각을 한꺼번에 돌리거나 옮길 묶음
+      group(parent, extra) {
+        const el = document.createElement('div');
+        el.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;' + (extra || '');
+        parent.appendChild(el);
+        return el;
+      },
+      // 빈 상자 하나. 상자의 중심이 (0,0)에 놓입니다 (UI 모션에서 사용)
+      box(parent, w, h, css) {
+        const el = document.createElement('div');
+        el.style.cssText = `position:absolute;left:0;top:0;box-sizing:border-box;width:${w}px;height:${h}px;margin:${-h / 2}px 0 0 ${-w / 2}px;font-family:${FONT};` + (css || '');
+        parent.appendChild(el);
+        return el;
+      },
+      // 카드 한 장. 카드의 중심이 (0,0)에 놓입니다 (카드 모션에서 사용)
+      card(parent, i, w, h, twoSided) {
+        const el = api.box(parent, w, h, 'overflow:hidden;'), s = el.style;
+        s.borderRadius = Math.min(w, h) * (CFG.radius || 0) + 'px';
+        s.backfaceVisibility = s.webkitBackfaceVisibility = twoSided ? 'visible' : 'hidden';
+        s.background = api.paint(i);
+        return el;
+      }
+    };
+  
+    function build() {
+      const W = root.clientWidth, H = root.clientHeight;
+      if (!W || !H || size === W + 'x' + H) return;
+      size = W + 'x' + H;
+      if (frame && frame.dispose) frame.dispose();   // WebGL 모션은 다시 만들기 전에 정리
+      root.textContent = '';
+      api.W = W; api.H = H; api.u = Math.min(W, H);
+      if (LIVE && !TRY) { measure(); live.s = live.ts; }
+      frame = motion(api);
+      frame(time);
+      runs(root);
+      if (watch) watch.takeRecords();   // 방금 만든 장면은 위에서 다 봤으니 쌓인 기록은 버림
+    }
+    // 한 글줄 안에 한글과 영문·숫자가 섞였는데 영문 전용 글꼴(Anton·Inter 등)이 앞에 서 있으면,
+    // 그 글줄은 글꼴 목록 뒤쪽의 한글 글꼴로 통째로 씁니다 (영문 글꼴과 한글 글꼴이 한 줄에서 따로 놀지 않게)
+    const LATIN = /^(Anton|Archivo|Instrument Serif|Inter|JetBrains Mono)$/i;
+    function runs(top) {
+      const walk = document.createTreeWalker(top, NodeFilter.SHOW_TEXT), seen = new Set();
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) if (n.parentElement) seen.add(n.parentElement);
+      seen.forEach(el => {
+        let own = '';
+        el.childNodes.forEach(c => { if (c.nodeType === 3) own += c.nodeValue; });
+        if (!/[\u3131-\u318e\uac00-\ud7a3]/.test(own) || !/[A-Za-z0-9]/.test(own)) return;
+        const list = getComputedStyle(el).fontFamily.split(',').map(f => f.trim().replace(/^["']|["']$/g, ''));
+        if (!LATIN.test(list[0])) return;
+        el.style.fontFamily = list.filter(f => !LATIN.test(f)).map(f => /^[a-z-]+$/.test(f) ? f : '"' + f + '"').join(',');
+      });
+    }
+    // 장면이 글자를 바꾸면 바뀐 곳만 다시 봅니다
+    const watch = window.MutationObserver ? new MutationObserver(list => mend(list)) : null;
+    const mend = list => list.forEach(r => { const el = r.target.nodeType === 3 ? r.target.parentElement : r.target; if (el && root.contains(el)) runs(el); });
+    if (watch) watch.observe(root, { childList: true, characterData: true, subtree: true });
+    function tick(now) {
+      raf = requestAnimationFrame(tick);
+      const dt = Math.max(0, Math.min((now - last) / 1000, 0.1));
+      time += dt * CFG.speed;                       // 흐른 시간만큼 (뒤로 가지 않게)
+      if (CFG.once && time > CFG.once) time = CFG.once;   // 한 번만: 화면에 들어오면 한 번 재생하고 이 초의 장면에서 멈춤
+      last = now;
+      if (LIVE) follow(dt);
+      if (frame) frame(time);
+    }
+    // 스크롤 진행: CONFIG.track이 있으면 그 칸(키 큰 칸 안에 이 상자를 position:sticky로 넣은 경우)을 다 내려가는 정도, 없으면 이 상자가 화면 아래에서 위로 지나가는 정도
+    function measure() {
+      const el = CFG.track ? document.querySelector(CFG.track) : root;
+      if (!el) return;
+      const r = el.getBoundingClientRect(), vh = window.innerHeight || 1;
+      live.ts = Math.max(0, Math.min(1, CFG.track ? -r.top / Math.max(1, r.height - vh) : (vh - r.top) / (vh + r.height)));
+    }
+    // 진짜 마우스·스크롤 값을 부드럽게 따라감
+    function follow(dt) {
+      const k = 1 - Math.exp(-dt * 14);
+      live.x += (live.tx - live.x) * k;
+      live.y += (live.ty - live.y) * k;
+      live.over += ((live.on ? 1 : 0) - live.over) * (1 - Math.exp(-dt * 6));
+      live.down += ((live.press ? 1 : 0) - live.down) * (1 - Math.exp(-dt * 18));
+      if (!TRY) { measure(); live.s += (live.ts - live.s) * (1 - Math.exp(-dt * 10)); }
+    }
+    const spot = e => {
+      const r = root.getBoundingClientRect();
+      live.tx = (e.clientX - r.left) * root.clientWidth / (r.width || 1);
+      live.ty = (e.clientY - r.top) * root.clientHeight / (r.height || 1);
+      if (!live.ready) { live.x = live.tx; live.y = live.ty; live.ready = true; }
+    };
+    // 멈춰 있을 때(일시 정지·동작 줄이기 설정)도 마우스에는 바로 반응
+    const poke = () => { if (playing || !frame) return; live.x = live.tx; live.y = live.ty; live.over = live.on ? 1 : 0; live.down = live.press ? 1 : 0; frame(time); };
+    const hands = {
+      pointerenter: e => { spot(e); live.on = true; poke(); },
+      pointermove: e => { spot(e); live.on = true; poke(); },
+      pointerleave: () => { live.on = false; live.press = false; poke(); },
+      pointerdown: e => { spot(e); live.on = live.press = true; poke(); },
+      pointerup: () => { live.press = false; poke(); }
+    };
+    if (LIVE) Object.keys(hands).forEach(k => root.addEventListener(k, hands[k]));
+    // 화면에 보일 때만 움직입니다
+    function sync() {
+      const on = want && seen;
+      if (on && !playing) { playing = true; last = performance.now(); raf = requestAnimationFrame(tick); }
+      if (!on && playing) { playing = false; cancelAnimationFrame(raf); }
+    }
+  
+    Object.assign(root.style, { position: 'relative', overflow: 'hidden', background: CFG.bg, aspectRatio: CFG.ratio });
+    build();
+    const ro = new ResizeObserver(() => { clearTimeout(timer); timer = setTimeout(build, 100); });
+    const io = new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; sync(); });
+    // 웹폰트로 그리는 모션은 폰트가 도착하면 크기를 다시 재서 그립니다
+    const refit = () => { if (frame && (frame.fonts || drew)) { size = ''; build(); } };
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', refit);
+    ro.observe(root);
+    io.observe(root);
+    sync();
+  
+    return {
+      play() { want = true; sync(); },
+      pause() { want = false; sync(); },
+      restart() { time = 0; if (frame) frame(time); },
+      seek(t) { time = t; if (frame) frame(time); if (watch) mend(watch.takeRecords()); },   // t초의 장면으로 건너뜀 (영상으로 한 장씩 찍을 때)
+      now() { return time; },                       // 지금 몇 초의 장면인지 (발표기에서 씀)
+      motion() { return frame; },                   // 모션이 돌려준 장면 함수 (frame.steps 같은 정보를 읽을 때)
+      slots() { return used.size || usedArt.size; },   // 이 장면이 쓰는 그림 칸 수 (사이트의 '내 사진' 칸)
+      destroy() { want = false; sync(); if (LIVE) Object.keys(hands).forEach(k => root.removeEventListener(k, hands[k])); ro.disconnect(); io.disconnect(); if (watch) watch.disconnect(); clearTimeout(timer); if (document.fonts && document.fonts.removeEventListener) document.fonts.removeEventListener('loadingdone', refit); if (frame && frame.dispose) frame.dispose(); root.textContent = ''; }
+    };
+  }
+
+  qmEngine(document.getElementById('qm-cn-serif-quote'), CONFIG, cnSerifQuote);
+})();
+</script>
+</body>
+</html>

@@ -3,30 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>잡지 띠</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#eceef3}</style>
+<title>스노볼 흔들기</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#eef1f6}</style>
 </head>
 <body>
-<!-- 쿼카 모션랩 · 잡지 띠 (Magazine Band) -->
-<!-- 글꼴: D2Coding (OFL (네이버)) · 프리텐다드 (OFL) · 눈누(noonnu.cc)의 무료 한글 글꼴 -->
+<!-- 쿼카 모션랩 · 스노볼 흔들기 (Snow Globe Shake) -->
+<!-- 글꼴: 마루 부리 (OFL (네이버)) · D2Coding (OFL (네이버)) · 프리텐다드 (OFL) · 눈누(noonnu.cc)의 무료 한글 글꼴 -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Noto+Sans+KR:wght@100..900&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
+@font-face{font-family:'MaruBuri';font-style:normal;font-weight:200;font-display:swap;src:url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-ExtraLight.woff2) format('woff2')}@font-face{font-family:'MaruBuri';font-style:normal;font-weight:300;font-display:swap;src:url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Light.woff2) format('woff2')}@font-face{font-family:'MaruBuri';font-style:normal;font-weight:400;font-display:swap;src:url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Regular.woff2) format('woff2')}@font-face{font-family:'MaruBuri';font-style:normal;font-weight:600;font-display:swap;src:url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-SemiBold.woff2) format('woff2')}@font-face{font-family:'MaruBuri';font-style:normal;font-weight:700;font-display:swap;src:url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Bold.woff2) format('woff2')}
 @font-face{font-family:'D2Coding';font-style:normal;font-weight:100 900;font-display:swap;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_three@1.0/D2Coding.woff) format('woff')}
 </style>
-<div id="qm-ze-band" style="width:100%;max-width:calc(100vh * 0.5625)"></div>
+<div id="qm-vh-globe" style="width:100%;max-width:calc(100vh * 0.8)"></div>
 <script>
 (function () {
   // ① 설정: 여기만 고치면 됩니다
   const CONFIG = {
-    images: [],        // 내 이미지 주소. 비워 두면 샘플이 나옵니다
     speed: 1,          // 속도 (1 = 기본, 2 = 두 배)
-    bg: '#eceef3',     // 배경색 ('transparent'로 바꾸면 투명)
-    colors: ['#ffffff', '#eef1f6', '#d5dbe6', '#ff3d84', '#8a96ae', '#1f3460', '#6e1a2f', '#111111'],   // 색 8개: 밝은 색 → 진한 색 ([3] 자막 강조색, [5] 네이비, [6] 버건디, [7] 글자색)
-    ratio: '9 / 16'    // 화면 비율 (가로 / 세로)
+    bg: '#eef1f6',     // 배경색 ('transparent'로 바꾸면 투명)
+    colors: ['#ffffff', '#eef1f6', '#d5dbe6', '#9fc6ff', '#5b6b8c', '#ff3d84', '#c4142d', '#15171c'],   // 색 8개: 밝은 색 → 진한 색 ([5] 포인트 색, [7] 글자색)
+    ratio: '4 / 5'     // 화면 비율 (가로 / 세로)
   };
 
-  // ② 모션: 잡지 띠
+  // ② 모션: 스노볼 흔들기
   function zcKit(api) {
     const clamp = x => Math.max(0, Math.min(1, x));
     const rgb = c => /^#[0-9a-f]{6}$/i.test(c) ? [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)) : [17, 17, 17];
@@ -127,71 +127,65 @@
     return k;
   }
 
-  function zcRun(api, LINES, HOLD, POS, LOOP, S) {
-    if (!S.bare) api.footage(S.dim);                                       // 영상 대신 깔리는 미리보기 바탕 (투명 저장 때는 안 그려짐)
-    const kit = zcKit(api), W = api.W, H = api.H, u = api.u;
-    const face = kit.face(S.font || 'Pretendard Variable'), px = u * (S.size || 0.068), maxW = W * (S.wide || 0.8);
-    const point = api.tone(2);
-    const c = { kit: kit, k: kit, W: W, H: H, u: u, px: px, face: face, hair: kit.hair, point: point, pointInk: api.on(point), white: '#ffffff', ink: api.ink,
-      accent: api.accent, deep: api.deep, clear: api.clear, api: api, rand: api.rand(S.seed || 7), HOLD: HOLD, LOOP: LOOP, POS: POS, maxW: maxW };
-    c.edge = (r, a) => kit.ring(px * (r == null ? 0.045 : r), 'rgba(0,0,0,' + (a == null ? 0.55 : a) + ')') + ',' + kit.soft(px, 0.45);   // 얇은 검은 테 + 그림자
-    const color = S.color || '#ffffff', shadow = S.shadow == null ? kit.soft(px) : S.shadow;
-    if (S.init) S.init(c);                                                // 덩어리와 상관없이 늘 떠 있는 것 (자막보다 아래 층)
-    const lines = (Array.isArray(LINES) ? LINES : [LINES]).filter(x => String(x).trim());
-    const pages = lines.map((chunk, i) => {
-      const pg = kit.full();
-      pg.style.visibility = 'hidden';
-      const opt = { size: px, face: face, weight: S.weight || 700, lh: S.lh || 1.24, maxW: maxW, gap: S.gap, pad: S.pad, track: S.track, align: S.align, chars: S.chars,
-        inner: w => `color:${S.hotColor && w.hot ? S.hotColor(c) : color};text-shadow:${shadow};` + (S.inner ? S.inner(w, c) : '') };
-      const p = { el: pg, i: i, chunk: chunk };
-      if (S.solo) {                                                          // 어절마다 따로 화면 가운데에
-        const all = kit.parse(chunk).reduce((a, b) => a.concat(b), []);
-        p.solo = all.map(w => {
-          const L = kit.lay(pg, (w.hot ? '*' : '') + w.text, opt);
-          const bx = (W - maxW) / 2, by = S.anchor === 'center' ? H * POS - L.h / 2 : H * POS - L.h;
-          L.box.style.left = bx + 'px'; L.box.style.top = by + 'px';
-          const r = L.words[0]; r.sx = bx + r.x; r.sy = by + r.y; r.L = L; r.bx = bx; r.by = by;
-          return r;
+  function vcKit(api) {
+    const k = zcKit(api), W = api.W, H = api.H, u = api.u;
+    Object.assign(k, {
+      W: W, H: H, u: u, tall: H > W * 1.15, wide: W > H * 1.2,
+      F: "'Pretendard Variable','Pretendard',sans-serif", S: "'MaruBuri',serif", M: "'D2Coding',monospace",
+      pt: api.tone(2), acc: api.accent, deep: api.deep, ink: api.ink,
+      loopT: (t, L) => ((t % L) + L) % L,
+      q: v => (+v).toFixed(1),   // 소수 한 자리 글자 (css 숫자용)
+      // 화면 전체 바탕 (투명으로 저장할 때는 안 그림)
+      bg(color) { if (api.clear) return null; return k.el(api.root, `position:absolute;left:0;top:0;width:${W}px;height:${H}px;background:${color};`); },
+      // 영상 위에 얹는 것: 미리보기 바탕 (투명 저장 때는 안 그려짐)
+      foot(dim) { return api.footage(dim == null ? 0.8 : dim); },
+      // 글자 한 덩어리: size(px), weight, face, color, 그 밖의 css · '/'는 줄바꿈
+      txt(parent, css, text, size, weight, face, color) {
+        return k.el(parent, `position:absolute;display:block;white-space:pre-line;word-break:keep-all;font:${weight || 700} ${(+size).toFixed(1)}px/1.25 ${face || k.F};color:${color || '#fff'};` + (css || ''), String(text == null ? '' : text).split('/').map(x => x.trim()).join('\n'));
+      },
+      // 영상 위 흰 글자가 어디서나 읽히게 두르는 얇은 테 + 그림자
+      edge: px => k.ring(px * 0.04, 'rgba(0,0,0,.5)') + ',' + k.soft(px, 0.5),
+      // 사진 칸 (내 사진이 있으면 그 사진, 없으면 샘플 그림)
+      photo(parent, i, css) { return k.el(parent, `position:absolute;background:${k.pic(i)};` + (css || '')); },
+      // 사진 칸 바탕 값: 내 사진 → 글자 없는 샘플 그림 → 색 그러데이션 순서
+      pic(i) { const a0 = api.image(i); if (a0) return `url("${a0}") center / cover no-repeat, #1c1c1e`; const a = api.art(i, true); return a ? `url(${a.url}) center / cover no-repeat` : api.paint(i); },
+      // 자리·크기 맞추기
+      put(e, x, y, w, h) { const s = e.style; s.left = x.toFixed(1) + 'px'; s.top = y.toFixed(1) + 'px'; if (w != null) s.width = Math.max(0, w).toFixed(1) + 'px'; if (h != null) s.height = Math.max(0, h).toFixed(1) + 'px'; return e; },
+      // 둥근 판: kind = 'light' | 'dark' | 'glass'
+      card(parent, css, kind) {
+        const r = (u * 0.022).toFixed(1);
+        const look = kind === 'light' ? 'background:rgba(255,255,255,.97);color:#15171c;box-shadow:0 10px 30px rgba(0,0,0,.28);'
+          : kind === 'glass' ? `background:linear-gradient(160deg, rgba(255,255,255,.34), rgba(255,255,255,.1) 46%, rgba(255,255,255,.16));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.65), inset 0 0 0 1px rgba(255,255,255,.22), inset 0 -${(u * 0.01).toFixed(1)}px ${(u * 0.03).toFixed(1)}px rgba(255,255,255,.08), 0 ${(u * 0.016).toFixed(1)}px ${(u * 0.05).toFixed(1)}px rgba(0,0,0,.3);`
+          : 'background:rgba(18,20,26,.88);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12), 0 10px 30px rgba(0,0,0,.35);';
+        return k.el(parent, `position:absolute;box-sizing:border-box;border-radius:${r}px;font-family:${k.F};` + look + (css || ''));
+      },
+      // 유리 판: 뒤 장면을 흐리게 비치는 둥근 판 (투명 저장 때는 뒤가 비어 있어 옅은 유리로만 보여요)
+      glass(parent, css, blur) { const b = (blur == null ? u * 0.03 : blur).toFixed(1); const c = k.card(parent, `-webkit-backdrop-filter:blur(${b}px) saturate(1.6);backdrop-filter:blur(${b}px) saturate(1.6);text-shadow:0 1px ${(u * 0.012).toFixed(1)}px rgba(0,0,0,.22);` + (css || ''), 'glass'); c.style.backgroundColor = 'rgba(16,20,30,.2)'; return c; },
+      // 판 위를 한 번 쓸고 지나가는 빛 띠. 돌려주는 함수에 0~1 진행을 넣어요
+      sheen(card, a) {
+        const s = k.el(card, 'position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;');
+        const b = k.el(s, `position:absolute;top:-30%;bottom:-30%;left:0;width:45%;background:linear-gradient(100deg, rgba(255,255,255,0), rgba(255,255,255,${a == null ? 0.42 : a}), rgba(255,255,255,0));opacity:0;`);
+        return p => { b.style.transform = `translateX(${(-110 + 340 * p).toFixed(1)}%) skewX(-14deg)`; b.style.opacity = p > 0 && p < 1 ? 1 : 0; };
+      },
+      // 전환용 장면 두 개 (A·B): 사진 바탕 + 아래쪽 어둠 + 번호와 제목. 돌려주는 값 [A, B]
+      scenes(TITLES, SUBS) {
+        return [0, 1].map(i => {
+          const s = k.el(api.root, `position:absolute;left:0;top:0;width:${W}px;height:${H}px;overflow:hidden;background:${k.pic(i)};`);
+          k.el(s, `position:absolute;inset:0;background:linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,.55));`);
+          const sz = u * 0.085;
+          k.txt(s, `left:${(u * 0.07).toFixed(1)}px;bottom:${(u * 0.07 + sz * 0.9).toFixed(1)}px;letter-spacing:.2em;opacity:.85;`, (SUBS && SUBS[i]) || ('SCENE ' + 'AB'[i]), sz * 0.26, 700, k.F);
+          k.txt(s, `left:${(u * 0.07).toFixed(1)}px;bottom:${(u * 0.06).toFixed(1)}px;letter-spacing:-.02em;text-shadow:0 2px 12px rgba(0,0,0,.35);`, (TITLES && TITLES[i]) || '', sz, 800, k.F);
+          return s;
         });
-        p.words = p.solo;
-        p.rows = [];
-      } else {
-        const L = kit.lay(pg, chunk, opt);
-        const bx = S.align === 'left' ? W * (S.left == null ? 0.1 : S.left) : (W - maxW) / 2;
-        const by = S.anchor === 'center' ? H * POS - L.h / 2 : S.anchor === 'top' ? H * POS : H * POS - L.h;
-        L.box.style.left = bx + 'px'; L.box.style.top = by + 'px';
-        L.words.forEach(w => { w.sx = bx + w.x; w.sy = by + w.y; });
-        L.rows.forEach(r => { r.sx = bx + r.x; r.sy = by + r.y; });
-        Object.assign(p, { L: L, words: L.words, rows: L.rows, bx: bx, by: by, w: L.w, h: L.h, x0: bx + (S.align === 'left' ? 0 : (maxW - L.w) / 2) });
+      },
+      // 한 바퀴 안에서 A→B, B→A 두 번 넘어가는 전환의 진행: { p: 0~1 진행, dir: 0이면 A→B, 1이면 B→A, from, to }
+      swap(t, LOOP, MOVE, at) {
+        const half = LOOP / 2, x = ((t % LOOP) + LOOP) % LOOP, dir = x < half ? 0 : 1, l = x - dir * half, st = at == null ? half - MOVE - 0.15 : at;
+        return { p: k.clamp((l - st) / MOVE), dir: dir, l: l };
       }
-      p.cues = kit.times(p.words, HOLD * (S.speak || 0.68)).map(s => s + (S.lead == null ? 0.08 : S.lead));
-      if (S.build) S.build(p, c);
-      return p;
     });
-    if (S.top) S.top(c);                                                  // 자막보다 위 층에 늘 떠 있는 것
-    const n = pages.length;
-    const frame = t => {
-      if (!n) return;
-      const ck = kit.clock(t, n, HOLD, LOOP), l = ck.l, p = pages[ck.k], q = pages[(ck.k - 1 + n) % n];
-      c.t = t; c.dur = ck.dur; c.idx = ck.k; c.n = n;
-      const outT = S.out || 0, leaving = n > 1 && outT > 0 && ck.k > 0 && l < outT;
-      pages.forEach(pg => { const on = pg === p || (leaving && pg === q); pg.el.style.display = on ? '' : 'none'; pg.el.style.visibility = 'visible'; });
-      if (leaving && S.exit) S.exit(q, kit.clamp(l / outT), c);
-      let cur = -1;
-      p.cues.forEach((s, j) => { if (l >= s) cur = j; });
-      if (S.tick) S.tick(ck.t, c);
-      if (S.draw) S.draw(p, l, cur, c);
-      if (S.word) p.words.forEach((w, j) => S.word(w, l - p.cues[j], j, p, l, cur, c));
-      else if (p.solo) p.solo.forEach((w, j) => { w.L.box.style.visibility = j === Math.max(0, cur) ? 'visible' : 'hidden'; });
-    };
-    frame.fonts = true;
-    frame.loop = LOOP;
-    return frame;
+    return k;
   }
-
-  function zc5Line(c, parent, x, y, w, th, color) { return c.k.el(parent, `position:absolute;left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${w.toFixed(1)}px;height:${(th || Math.max(1.2, c.hair)).toFixed(2)}px;background:${color || '#ffffff'};box-shadow:0 1px 2px rgba(0,0,0,.35);`); }
-
-  function zc5Mono(c, parent, css, text) { return c.k.el(parent, `position:absolute;white-space:nowrap;font:600 ${(c.px * 0.34).toFixed(1)}px/1 'D2Coding',monospace;letter-spacing:.16em;color:#ffffff;text-shadow:${c.k.soft(c.px, 0.6)};` + css, text); }
 
   function qmArt(i, plain) {
     const S = 512, INK = '#15171c', PAPER = '#f3f4f6', WINE = '#6e1a2f', MIST = '#dfe4ee', NAVY = '#1f3460';
@@ -372,25 +366,30 @@
     }
     return made[key] = { cv: cv, url: cv.toDataURL('image/jpeg', 0.86) };
   }
-  function zc5Band(api) {
-    const LINES = ['안전한 / *교육용 AI', '*이솦, / 환영해요', '산타마켓 수업 / *직접 해 봤어요'];   // 차례로 나오는 자막 (한 칸이 한 덩어리 · / 는 줄바꿈 · 어절 앞 *는 기울임)
-    const HOLD = 1.3;   // 한 덩어리가 머무는 시간(초)
-    const POS = 0.4;   // 자막 아래끝 높이 (0 맨 위 ~ 1 맨 아래)
-    const LOOP = 5.4;   // 한 바퀴 길이(초)
-    return zcRun(api, LINES, HOLD, POS, LOOP, {
-      font: 'Pretendard Variable', weight: 800, size: 0.066, shadow: 'none', lh: 1.3,
-      build(p, c) {
-        const py = c.px * 0.36;
-        p.band = c.k.el(p.el, `position:absolute;left:0;top:${(p.by - py).toFixed(1)}px;width:${c.W}px;height:${(p.h + py * 2).toFixed(1)}px;background:rgba(10,10,12,.92);transform-origin:0 50%;`);
-        p.el.insertBefore(p.band, p.L.box);
-        p.words.forEach(w => { if (w.hot) w.i.style.transformOrigin = '50% 80%'; });
-      },
-      draw(p, l, cur, c) { p.band.style.transform = `scaleX(${c.k.expo(l / 0.4).toFixed(4)})`; },
-      word(w, s, j, p, l, cur, c) {
-        w.i.style.opacity = s < 0 ? 0 : 1;
-        if (w.hot) { const e = c.k.out(s / 0.3); w.i.style.transform = `skewX(${(-11 * e).toFixed(2)}deg)`; w.i.style.color = c.k.blend('#ffffff', c.point, e); }
-      }
-    });
+  function vhGlobe(api) {
+    const TEXT = '안전한 교육용 AI, 이솦 환영';   // 받침 아래 글자
+    const LOOP = 8;                    // 한 바퀴 길이(초)
+    const k = vcKit(api), q = k.q; k.bg('#eef1f6');
+    const D = Math.min(k.u * 0.6, k.W * 0.7), cx = k.W / 2, cy = k.H * 0.45, r = api.rand(3);
+    const wrap = k.el(api.root, `position:absolute;left:${q(cx - D / 2)}px;top:${q(cy - D / 2)}px;width:${q(D)}px;height:${q(D * 1.18)}px;transform-origin:50% 95%;`);
+    const ball = k.el(wrap, `position:absolute;left:0;top:0;width:${q(D)}px;height:${q(D)}px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 40%, #2a3f73, #1f3460 70%);box-shadow:inset 0 0 0 ${q(D * 0.012)}px rgba(255,255,255,.6), inset ${q(-D * 0.05)}px ${q(-D * 0.06)}px ${q(D * 0.12)}px rgba(255,255,255,.12), 0 ${q(D * 0.04)}px ${q(D * 0.1)}px rgba(21,23,28,.2);`);
+    const vs = k.svg(ball, 'svg', { width: D, height: D, viewBox: '0 0 100 100', style: 'position:absolute;left:0;top:0;' });
+    k.svg(vs, 'path', { d: 'M0 76 C 25 70, 75 70, 100 76 L100 100 L0 100 Z', fill: '#eef1f6' });
+    k.svg(vs, 'path', { d: 'M30 72 V56 L40 47 L50 56 V72 Z M54 72 V60 L62 53 L70 60 V72 Z', fill: '#15171c' });
+    k.svg(vs, 'rect', { x: 37, y: 60, width: 5, height: 5, fill: '#ffd9a0' }); k.svg(vs, 'rect', { x: 60, y: 63, width: 4, height: 4, fill: '#ffd9a0' });
+    k.svg(vs, 'path', { d: 'M76 72 L80 58 L84 72 Z M73 72 L80 50 L87 72 Z', fill: '#2f5d4a' });
+    const flakes = []; for (let i = 0; i < 40; i++) flakes.push({ e: k.el(ball, `position:absolute;left:0;top:0;width:${q(D * 0.014)}px;height:${q(D * 0.014)}px;border-radius:50%;background:#fff;`), x: r(), y: r(), a: r() * 6.28, rr: 0.1 + 0.35 * r() });
+    k.el(ball, `position:absolute;left:12%;top:8%;width:30%;height:18%;border-radius:50%;background:radial-gradient(ellipse, rgba(255,255,255,.45), rgba(255,255,255,0) 70%);transform:rotate(-25deg);`);
+    k.el(wrap, `position:absolute;left:${q(D * 0.15)}px;top:${q(D * 0.9)}px;width:${q(D * 0.7)}px;height:${q(D * 0.26)}px;border-radius:${q(D * 0.04)}px ${q(D * 0.04)}px ${q(D * 0.08)}px ${q(D * 0.08)}px;background:#6e1a2f;`);
+    const tx = k.txt(api.root, `left:0;width:${k.W}px;top:${q(cy + D * 0.75)}px;text-align:center;color:#15171c;`, TEXT, k.u * 0.05, 800);
+    const frame = t => {
+      t = k.loopT(t, LOOP);
+      const shake = t < 1.6 ? Math.sin(t * 9) * 9 * k.clamp(t / 0.3) * (1 - k.clamp((t - 1.0) / 0.6)) : 0, swirl = k.clamp(1 - (t - 1.2) / 4), settle = k.io((t - 1.4) / (LOOP - 2.2));
+      wrap.style.transform = `rotate(${q(shake)}deg)`;
+      flakes.forEach((f, i) => { const ang = f.a + t * 2.5 * swirl, sx = 50 + Math.cos(ang) * f.rr * 100 * swirl * 0.8 + (f.x - 0.5) * 70 * (1 - swirl), sy = k.mix(30 + Math.sin(ang) * f.rr * 60, 60 + f.y * 14, settle); f.e.style.transform = `translate(${q(D * sx / 100)}px, ${q(D * Math.min(74, sy) / 100)}px)`; });
+      tx.style.opacity = k.out((t - 0.3) / 0.6).toFixed(3);
+    };
+    frame.fonts = true; frame.loop = LOOP; return frame;
   }
 
   // ③ 공통 엔진: 고칠 필요 없습니다
@@ -606,7 +605,7 @@
     };
   }
 
-  qmEngine(document.getElementById('qm-ze-band'), CONFIG, zc5Band);
+  qmEngine(document.getElementById('qm-vh-globe'), CONFIG, vhGlobe);
 })();
 </script>
 </body>
