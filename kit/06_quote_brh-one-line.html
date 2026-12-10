@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>펜 끝 인용</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0d1530}</style>
+</head>
+<body>
+<!-- 쿼카 모션랩 · 펜 끝 인용 (Pen Line Quote) -->
+<!-- 글꼴: 마루 부리 (OFL (네이버)) · 프리텐다드 (OFL) · 눈누(noonnu.cc)의 무료 한글 글꼴 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Noto+Sans+KR:wght@100..900&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+@font-face{font-family:'MaruBuri';font-style:normal;font-weight:200;font-display:swap;src:url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-ExtraLight.woff2) format('woff2')}@font-face{font-family:'MaruBuri';font-style:normal;font-weight:300;font-display:swap;src:url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Light.woff2) format('woff2')}@font-face{font-family:'MaruBuri';font-style:normal;font-weight:400;font-display:swap;src:url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Regular.woff2) format('woff2')}@font-face{font-family:'MaruBuri';font-style:normal;font-weight:600;font-display:swap;src:url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-SemiBold.woff2) format('woff2')}@font-face{font-family:'MaruBuri';font-style:normal;font-weight:700;font-display:swap;src:url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Bold.woff2) format('woff2')}
+</style>
+<div id="qm-brh-one-line" style="width:100%;max-width:calc(100vh * 0.5625)"></div>
+<script>
+(function () {
+  // ① 설정: 여기만 고치면 됩니다
+  const CONFIG = {
+    speed: 1,          // 속도 (1 = 기본, 2 = 두 배)
+    bg: '#0d1530',     // 배경색 ('transparent'로 바꾸면 투명)
+    colors: ['#ffffff', '#f6e9ec', '#e6c6ce', '#c48f9c', '#8f4a5b', '#ff4d8d', '#c4142d', '#6e1a2f'],   // 색 8개: 밝은 색 → 진한 색 ([5] 포인트 색, [7] 글자색)
+    ratio: '9 / 16'    // 화면 비율 (가로 / 세로)
+  };
+
+  // ② 모션: 펜 끝 인용
+  function br4Kit(api) {
+    const W = api.W, H = api.H, u = api.u;
+    const clamp = x => Math.max(0, Math.min(1, x));
+    const rgb = c => /^#[0-9a-f]{6}$/i.test(c) ? [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)) : [128, 128, 128];
+    const light = c => { const v = rgb(c); return (v[0] * 299 + v[1] * 587 + v[2] * 114) / 1000; };   // 색의 밝기 0~255
+    const ground = api.clear ? 255 - light(api.fg) : light(api.bg);   // 바탕의 밝기 (투명 배경이면 글자색의 반대쪽으로 봄)
+    const seen = c => Math.abs(light(c) - ground) > 55;               // 바탕 위에서 또렷이 보이는 색인지
+    const NS = 'http://www.w3.org/2000/svg';
+    let pen = null;                                                   // 글자 크기를 잴 캔버스
+    const k = {
+      W: W, H: H, u: u,
+      side: W / H > 1.15,                              // 가로 화면: 나란히 놓기, 아니면 위아래로 쌓기
+      tall: H / W > 1.3,                               // 세로로 긴 화면
+      pad: Math.round(u * 0.09),                       // 화면 가장자리 여백
+      hair: Math.max(1, Math.round(u / 400)),          // 가는 줄 굵기
+      dark: ground < 128,                              // 바탕이 어두운지
+      clamp: clamp,
+      seg: (t, a, b) => clamp((t - a) / (b - a)),      // t가 a~b 사이 어디쯤인지 0~1로
+      mix: (a, b, p) => a + (b - a) * p,
+      out: x => 1 - Math.pow(1 - clamp(x), 3),         // 빠르게 출발해 부드럽게 멈춤
+      quart: x => 1 - Math.pow(1 - clamp(x), 4),       // 조금 더 길게 미끄러져 멈춤
+      expo: x => { x = clamp(x); return x >= 1 ? 1 : 1 - Math.pow(2, -10 * x); },   // 급하게 출발해 길게 멈춤
+      io: x => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; },   // 천천히-빠르게-천천히
+      sine: x => 0.5 - 0.5 * Math.cos(Math.PI * clamp(x)),                              // 아주 부드럽게
+      back: x => { x = clamp(x) - 1; return 1 + 2.2 * x * x * x + 1.2 * x * x; },     // 살짝 넘쳤다가 제자리
+      tint: (c, a) => 'rgba(' + rgb(c).join(',') + ',' + (+a).toFixed(3) + ')',          // 색을 반투명하게
+      blend: (a, b, p) => { const x = rgb(a), y = rgb(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * clamp(p)).toString(16).padStart(2, '0')).join(''); },   // 두 색을 섞음
+      shade: a => (ground < 128 ? 'rgba(0,0,0,' : 'rgba(255,255,255,') + a + ')',       // 바탕 쪽 그림자 색
+      face: fam => '"' + fam + '","Pretendard Variable","Pretendard",sans-serif',      // 글꼴 이름 (없는 글자는 프리텐다드로)
+      // 끝나기 직전 0.75초 동안 0→1 (나가는 정도)
+      leave: (t, loop) => k.io(k.seg(t, loop - 0.75, loop - 0.1)),
+      el(parent, css, text, tag) {
+        const e = document.createElement(tag || 'div');
+        e.style.cssText = css || '';
+        if (text !== undefined) e.textContent = text;
+        parent.appendChild(e);
+        return e;
+      },
+      // 무대 전체를 덮는 판 (바탕색은 엔진이 칠함). 투명 배경이면 판 전체에 옅은 그림자를 둠 (영상 위에 얹어도 읽히게)
+      layer: () => k.el(api.root, `position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;color:${api.fg};font-family:${k.face('Pretendard Variable')};-webkit-font-smoothing:antialiased;` +
+        (api.clear ? `filter:drop-shadow(0 1px 1.5px ${k.shade(0.45)}) drop-shadow(0 ${(u * 0.008).toFixed(1)}px ${(u * 0.03).toFixed(1)}px ${k.shade(0.28)});` : '')),
+      svg(parent, css, vb) {
+        const e = document.createElementNS(NS, 'svg');
+        if (vb) e.setAttribute('viewBox', vb);
+        e.style.cssText = 'position:absolute;left:0;top:0;overflow:visible;' + (css || '');
+        parent.appendChild(e);
+        return e;
+      },
+      shape(parent, tag, attrs) {
+        const e = document.createElementNS(NS, tag);
+        for (const a in attrs) e.setAttribute(a, attrs[a]);
+        parent.appendChild(e);
+        return e;
+      },
+      // 글 덩어리의 폭이 room을(높이는 tall을) 넘지 않게 글자 크기를 정함 (px에서 시작해 넘치면 줄임)
+      fit(el, room, px, tall) {
+        el.style.fontSize = px + 'px';
+        const w = el.offsetWidth, h = el.offsetHeight;
+        const f = Math.min(1, room / (w || room), tall ? tall / (h || tall) : 1);
+        if (f < 1) { px = Math.floor(px * f * 20) / 20; el.style.fontSize = px + 'px'; }
+        return px;
+      },
+      // 가운데에 가까운 빈칸에서 두 줄로 나눔
+      half(s) {
+        const mid = s.length / 2;
+        let best = -1;
+        for (let i = 0; i < s.length; i++) if (s[i] === ' ' && (best < 0 || Math.abs(i - mid) < Math.abs(best - mid))) best = i;
+        return best < 0 ? s : s.slice(0, best) + '\n' + s.slice(best + 1);
+      },
+      // 여러 줄 글 ('\n'으로 줄 나눔). 줄마다 가림막 안에 넣어 두어 올라오게 쓸 수 있음
+      // o: { fam, weight, px, lh, track, color, room(폭 한도), tall(높이 한도), align, wrap(너무 길면 두 줄로) }
+      text(parent, str, o) {
+        str = String(str);
+        const make = s => {
+          const box = k.el(parent, `position:absolute;left:0;top:0;white-space:pre;text-align:${o.align || 'left'};font:${o.weight || 700} ${o.px}px/${o.lh || 1.22} ${k.face(o.fam || 'Pretendard Variable')};letter-spacing:${o.track == null ? -0.03 : o.track}em;color:${o.color || api.fg};`);
+          const lines = s.split('\n').map(line => {
+            const m = k.el(box, 'display:block;overflow:hidden;padding:.1em .14em .18em;margin:-.1em -.14em -.18em;');
+            return k.el(m, 'display:inline-block;will-change:transform;', line, 'span');
+          });
+          return { box: box, lines: lines };
+        };
+        let r = make(str);
+        if (o.wrap && str.indexOf('\n') < 0 && str.indexOf(' ') > 0) {
+          r.box.style.fontSize = o.px + 'px';
+          if (r.box.offsetWidth > o.room * 1.08) { r.box.remove(); r = make(k.half(str)); }
+        }
+        r.px = k.fit(r.box, o.room, o.px, o.tall);
+        r.w = r.box.offsetWidth;
+        r.h = r.box.offsetHeight;
+        r.put = (x, y) => { r.x = x; r.y = y; r.box.style.left = x.toFixed(2) + 'px'; r.box.style.top = y.toFixed(2) + 'px'; };
+        return r;
+      },
+      // 작은 글자 (넓은 자간). 끝 글자 뒤 자간만큼 폭을 빼서 맞춤이 어긋나지 않게
+      label(parent, str, o) {
+        const tr = o.track == null ? 0.32 : o.track;
+        const e = k.el(parent, `position:absolute;left:0;top:0;white-space:pre;font:${o.weight || 600} ${o.px}px/1.25 ${k.face(o.fam || 'Pretendard Variable')};letter-spacing:${tr}em;color:${o.color || api.fg};`);
+        const s = k.el(e, `display:inline-block;margin-right:${-tr}em;`, String(str), 'span');
+        const r = { el: e, span: s, tr: tr, n: Array.from(String(str)).length };
+        r.px = k.fit(e, o.room || W, o.px);
+        r.w = e.offsetWidth;
+        r.h = e.offsetHeight;
+        r.put = (x, y, mid) => { r.x = x; r.y = y; r.mid = mid; e.style.left = x.toFixed(2) + 'px'; e.style.top = y.toFixed(2) + 'px'; };
+        return r;
+      },
+      // 작은 글자가 넓은 자간에서 제자리로 좁혀지며 나타남 (p: 0→1)
+      trackIn(L, p) {
+        const ls = k.mix(L.tr + 0.6, L.tr, k.out(p));
+        L.el.style.opacity = k.clamp(p * 1.5).toFixed(3);
+        L.el.style.letterSpacing = ls.toFixed(3) + 'em';
+        L.el.style.transform = L.mid ? `translate3d(${(-(ls - L.tr) * L.px * (L.n - 1) / 2).toFixed(2)}px,0,0)` : 'none';
+      },
+      // 가림막 안의 글줄을 올림 (q: 0 = 아래에 숨음, 1 = 제자리)
+      up(el, q) { el.style.transform = q >= 1 ? 'none' : `translate3d(0,${((1 - q) * 118).toFixed(2)}%,0)`; },
+      // 큰 숫자 한 덩어리: 캔버스로 잰 실제 글자 모양 크기에 맞춰 SVG 글자로 그림 (숫자 윗선·아랫선을 정확히 맞출 수 있게)
+      // o: { fam, weight, px, track, color, room, tall }. 돌려준 값: { el, w, h, put(x, y) } (x, y = 글자 모양의 왼쪽 위)
+      glyph(parent, str, o) {
+        str = String(str);
+        const c = pen || (pen = document.createElement('canvas').getContext('2d'));
+        const measure = px => {
+          c.font = (o.weight || 300) + ' ' + px.toFixed(2) + 'px ' + k.face(o.fam || 'Pretendard Variable');
+          try { c.letterSpacing = ((o.track || 0) * px).toFixed(2) + 'px'; } catch (e) { }
+          const m = c.measureText(str);
+          return { px: px, l: m.actualBoundingBoxLeft || 0, r: m.actualBoundingBoxRight || m.width, a: m.actualBoundingBoxAscent || px * 0.72, d: m.actualBoundingBoxDescent || 0 };
+        };
+        let m = measure(o.px);
+        const f = Math.min(1, (o.room || 1e9) / Math.max(1, m.l + m.r), (o.tall || 1e9) / Math.max(1, m.a + m.d));
+        if (f < 1) m = measure(o.px * f);
+        const w = m.l + m.r, h = m.a + m.d;
+        const s = k.svg(parent, `width:${w.toFixed(2)}px;height:${h.toFixed(2)}px;`);
+        const tx = k.shape(s, 'text', { x: m.l.toFixed(2), y: m.a.toFixed(2), fill: o.color || api.fg });
+        tx.style.font = (o.weight || 300) + ' ' + m.px.toFixed(2) + 'px ' + k.face(o.fam || 'Pretendard Variable');
+        tx.style.letterSpacing = ((o.track || 0) * m.px).toFixed(2) + 'px';
+        tx.textContent = str;
+        const r = { el: s, text: tx, w: w, h: h, px: m.px };
+        r.put = (x, y) => { r.x = x; r.y = y; s.style.left = x.toFixed(2) + 'px'; s.style.top = y.toFixed(2) + 'px'; };
+        return r;
+      },
+      // 글자를 한 자씩 span으로, 글자마다 가림막 안에 넣음 (아래에서 올라오게 쓸 때)
+      chars(parent, text) {
+        return Array.from(String(text)).map(ch => {
+          const host = k.el(parent, 'display:inline-block;overflow:hidden;vertical-align:top;padding:.1em .06em .16em;margin:-.1em -.06em -.16em;', undefined, 'span');
+          return { host: host, el: k.el(host, 'display:inline-block;white-space:pre;will-change:transform;', ch, 'span') };
+        });
+      }
+    };
+    k.pop = [api.accent, api.deep, api.tone(4), api.fg].find(seen) || api.fg;                     // 바탕에 묻히지 않는 포인트 색
+    k.pop2 = [api.deep, api.accent, api.tone(3), api.fg].find(c => seen(c) && c !== k.pop) || k.pop;   // 둘째 포인트 색
+    return k;
+  }
+  function br4Quote(api) {
+    const TEXT = '아이 생각을 같이 구체화하고\n이미지 뽑는 것까지,\n하루 수업용으로 최고';   // 한 줄 글 (\n으로 줄 나눔)
+    const SOURCE = '두목쿼카 · 경기 쿼카연구회';               // 아래 작은 글자
+    const LOOP = 7;                             // 한 바퀴 길이(초)
+    const k = br4Kit(api), root = k.layer(), W = k.W, H = k.H, u = k.u, side = k.side, fam = 'Pretendard Variable';
+    const room = W - k.pad * (side ? 3 : 2), px0 = side ? H * 0.12 : u * 0.12;
+    let str = String(TEXT);
+    const block = k.el(root, `position:absolute;left:0;top:0;white-space:pre;text-align:center;font:600 ${px0}px/1.5 ${k.face(fam)};letter-spacing:-.02em;color:${api.fg};`);
+    if (str.indexOf('\n') < 0 && str.indexOf(' ') > 0) {                 // 너무 길면 두 줄로
+      block.textContent = str;
+      if (block.offsetWidth > room * (side ? 1.3 : 1.1)) str = k.half(str);
+      block.textContent = '';
+    }
+    const lines = str.split('\n').map(s => {
+      const div = k.el(block, 'display:block;');
+      const w = k.el(div, 'display:inline-block;', undefined, 'span');
+      return { w: w, chars: k.chars(w, s) };
+    });
+    const px = k.fit(block, room, px0, H * 0.56);
+    const bw = block.offsetWidth, bh = block.offsetHeight, src = k.label(root, SOURCE, { px: Math.max(7, px * 0.36), color: k.tint(api.fg, 0.72), track: 0.34, room: room });
+    const gs = px * 0.62, bx = (W - bw) / 2, by = (H - bh - gs - src.h) / 2;
+    block.style.left = bx + 'px'; block.style.top = by + 'px';
+    const th = Math.max(1.5, k.hair * 1.6), dash = u * 0.07;
+    lines.forEach(l => {
+      l.x = bx + l.w.offsetLeft; l.lw = Math.max(1, l.w.offsetWidth);
+      l.y = by + l.w.offsetTop + l.w.offsetHeight - px * 0.02;
+      l.cs = l.chars.map(c => c.host.offsetLeft + c.host.offsetWidth / 2 - l.w.offsetLeft);
+      l.line = k.el(root, `position:absolute;left:${l.x}px;top:${l.y}px;height:${th}px;width:0;background:${api.fg};border-radius:${th}px;`);
+    });
+    const last = lines[lines.length - 1];
+    src.put((W - src.w) / 2, last.y + gs * 0.55, true);
+    const tip = k.el(root, `position:absolute;left:0;top:0;width:${th * 4}px;height:${th * 4}px;margin:${-th * 2 + th / 2}px 0 0 ${-th * 2}px;border-radius:50%;background:${k.pop};`);
+    const s0 = 0.35, per = 1.7 / lines.length, done = s0 + 1.7;
+    const frame = t => {
+      t %= LOOP;
+      const e = k.leave(t, LOOP), c = k.io(k.seg(t, done + 0.35, done + 1.05));
+      let tipOn = 0;
+      lines.forEach((l, i) => {
+        const q = k.io(k.seg(t, s0 + i * per, s0 + (i + 1) * per)), x = q * l.lw;
+        l.chars.forEach((ch, j) => k.up(ch.el, k.out((x - l.cs[j] + px * 0.35) / (px * 1.4)) * (1 - e)));
+        // 밑줄: 펜이 그은 만큼 → 다 쓴 뒤 가운데로 모임 (마지막 줄만 짧은 표시로 남음)
+        const keep = l === last ? dash : 0, w = k.mix(x, keep, c), left = k.mix(l.x, l.x + (l.lw - keep) / 2, c);
+        Object.assign(l.line.style, { width: Math.max(0, w).toFixed(2) + 'px', left: left.toFixed(2) + 'px', background: l === last ? k.blend(api.fg, k.pop, c) : api.fg, opacity: ((l === last ? k.mix(0.85, 1, c) : 0.85 * (1 - c)) * (1 - e)).toFixed(3) });
+        if (q > 0 && q < 1) { tipOn = Math.sin(Math.PI * q); tip.style.left = (l.x + x).toFixed(2) + 'px'; tip.style.top = l.y.toFixed(2) + 'px'; }
+      });
+      tip.style.opacity = Math.min(1, tipOn * 3).toFixed(3);
+      k.trackIn(src, k.seg(t, done + 0.7, done + 1.5));
+      src.el.style.opacity = (+src.el.style.opacity * (1 - e)).toFixed(3);
+    };
+    frame.fonts = true;
+    frame.loop = LOOP;
+    return frame;
+  }
+
+  // ③ 공통 엔진: 고칠 필요 없습니다
+  function qmEngine(root, CFG, motion) {
+    // 색 8개: 가장 밝은 색 → 가장 진한 색. [0] 흰 판·밝은 글자, [1]~[4] 연한 색에서 중간 색, [5] 포인트 색, [6] 둘째 포인트 색, [7] 글자색
+    // 바꾸려면 CONFIG에 colors: ['#...', ...] 를 같은 순서로 넣으면 됩니다. 비워 두면 흰색·네이비 계열이 쓰입니다
+    const COLORS = CFG.colors || ['#ffffff', '#e8ecf3', '#cfd7e6', '#9aa8c4', '#5c7099', '#1f3460', '#6e1a2f', '#15171c'];
+    // 매번 같은 순서가 나오는 난수 (같은 seed면 같은 결과)
+    const rand = seed => () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+    // 샘플 그림: CONFIG.images가 비어 있을 때 쓰입니다. 어느 카드에 어떤 그림이 갈지는 열 때마다 섞입니다
+    const dice = rand(CFG.seed || Math.floor(Math.random() * 1e9) + 1);
+    const shift = Math.floor(dice() * 16);
+    // 내 이미지: 칸마다 하나씩(빈 칸은 null → 그 칸은 샘플 그림). 칸보다 장면의 그림 자리가 많으면 돌아가며 씀
+    const IMGS = (CFG.images || []).slice();
+    const NIMG = IMGS.some(Boolean) ? IMGS.length : 0;
+    const used = new Set(), usedArt = new Set();     // 장면이 몇 번째 그림까지 쓰는지 (사이트가 사진 칸 수를 정할 때 읽음)
+    const FONT = '"Pretendard Variable","Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif';
+    // 색의 밝기 (0 = 검정, 255 = 흰색). #rrggbb 꼴이 아니면 검정으로 봅니다
+    // 투명 배경 위에 다른 배경을 깔 때(CONFIG.under = 그 배경의 대표 색)는 그 색을 바탕으로 보고 글자색을 고릅니다
+    const light = color => color === 'transparent' && /^#[0-9a-f]{6}$/i.test(CFG.under || '') ? light(CFG.under) : /^#[0-9a-f]{6}$/i.test(color) ? (parseInt(color.slice(1, 3), 16) * 299 + parseInt(color.slice(3, 5), 16) * 587 + parseInt(color.slice(5, 7), 16) * 114) / 1000 : 0;
+    const bright = light(CFG.bg);
+    const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let frame = null, time = CFG.startAt || (still ? 4 : 0), last = 0, raf = 0, timer = 0, size = '';
+    let playing = false, seen = true, want = CFG.autoplay !== false && !still, drew = false;
+    // 랜딩페이지용: 실제 마우스·스크롤에 반응합니다 (CONFIG.live). true = 페이지에 붙여 쓸 때, 'try' = 미리보기 창(마우스가 없으면 연출대로)
+    const LIVE = CFG.live === true || CFG.live === 'try', TRY = CFG.live === 'try';
+    const live = { x: 0, y: 0, tx: 0, ty: 0, over: 0, on: false, down: 0, press: false, s: 0, ts: 0, ready: false };
+  
+    const api = {
+      root: root,
+      bg: CFG.bg,
+      clear: CFG.bg === 'transparent',              // 투명 배경으로 그리는 중 (영상 편집기에 얹을 자막 등). 이때는 화면 전체를 칠하는 바탕을 그리지 않습니다
+      fg: bright > 150 ? COLORS[7] : COLORS[0],     // 배경 위에 바로 쓰는 글자색
+      ink: COLORS[7],                               // 흰 판 위에 쓰는 글자색
+      colors: COLORS.slice(),                       // 색 8개 그대로 (배경 모션이 그라데이션 재료로 씀)
+      accent: COLORS[5],                            // 포인트 색
+      deep: COLORS[6],                              // 둘째 포인트 색
+      on: color => light(color) > 150 ? COLORS[7] : '#ffffff',   // 그 색 위에 올릴 글자색 (밝은 색 위엔 진한 글자, 진한 색 위엔 흰 글자)
+      tone: i => COLORS[1 + (i % 5 + 5) % 5],       // i번째 변주 색 (연한 색 ~ 포인트 색)
+      rand: rand,
+      font: FONT,
+      ko: text => /[\u3131-\u318e\uac00-\ud7a3]/.test(text),   // 한글이 들어 있나 (한글이 든 글줄은 한글 글꼴 하나로 씁니다)
+      count: NIMG,                                  // 넣은 이미지 칸 수 (0이면 샘플)
+      words: CFG.words || [],                       // 넣은 낱말 (글자 모션에서 사용, 비면 기본 낱말)
+      live: LIVE && !TRY,                           // 실제 페이지에서 마우스·스크롤에 반응하는 중 (미리보기 칸·영상 저장 때는 false)
+      // 발표(모션 PPT)에서 '다음 효과'를 누른 단계 { step, at }: 발표기가 채워 줌. 없으면 null (미리보기·영상은 시간표대로)
+      cue: CFG.cue || null,
+      page: CFG.page || 0,                          // 모션 PPT에서 몇 번째 장인지 (발표기가 채워 줌, 없으면 0)
+      // 마우스 자리 { x, y: 무대 안의 px, down: 누름 0~1, on: 마우스가 와 있는 정도 0~1, fake: 연출용 가짜 커서를 보일 정도 0~1 }
+      // demo: 미리보기·영상 저장 때 쓸 연출 자리 { x, y, down, on } (t로 계산해서 넘김). 실제 페이지에서는 진짜 마우스를 따라갑니다
+      pointer(demo) {
+        const d = Object.assign({ x: api.W / 2, y: api.H / 2, down: 0, on: 1 }, demo || {});
+        if (!LIVE) return { x: d.x, y: d.y, down: d.down, on: d.on, fake: 1 };
+        if (!live.ready) return TRY ? { x: d.x, y: d.y, down: d.down, on: d.on, fake: 1 } : { x: d.x, y: d.y, down: 0, on: 0, fake: 0 };
+        const k = TRY ? live.over : 1, mix = (a, b) => a + (b - a) * k;
+        return { x: mix(d.x, live.x), y: mix(d.y, live.y), down: mix(d.down, live.down), on: TRY ? mix(d.on, live.over) : live.over, fake: 1 - k };
+      },
+      // 스크롤 진행 0~1. 미리보기·영상 저장 때는 demo(t로 계산한 값), 실제 페이지에서는 이 상자(또는 CONFIG.track의 칸)가 화면을 지나는 정도
+      scroll: demo => LIVE && !TRY ? live.s : demo,
+      image: i => { used.add(i); if (!NIMG) return null; const u = IMGS[i % NIMG]; if (u) return u; const a = api.art(i, true); return a ? a.url : null; },   // i번째 이미지 주소 (없으면 null, 빈 칸이면 샘플 그림)
+      // i번째 샘플 그림 { cv, url }. 코드에 qmArt가 함께 들어 있을 때만 나옵니다 (plain: 글자 없는 그림만)
+      art: (i, plain) => { drew = true; usedArt.add(i); return typeof qmArt === 'function' ? qmArt(plain ? i : i + shift, plain) : null; },
+      // i번째 그림을 CSS background 값으로: 내 이미지가 있으면 이미지, 없으면 샘플 그림
+      paint: i => {
+        used.add(i);
+        const u = NIMG ? IMGS[i % NIMG] : null, a = u ? null : api.art(i, NIMG > 0);   // 내 사진 사이의 빈 칸은 글자 없는 샘플 사진으로
+        return u ? `url("${u}") center / cover no-repeat, #1c1c1e` : a ? `url(${a.url}) center / cover no-repeat` : `linear-gradient(145deg, ${COLORS[2]}, ${COLORS[5]})`;
+      },
+      // 숏폼 자막용 미리보기 바탕: 영상 대신 깔아 두는 흐릿한 장면 (내 이미지를 넣으면 그 그림). 투명 배경일 때는 그리지 않고 null을 돌려줍니다
+      footage(dim) {
+        if (api.clear) return null;
+        used.add(0);
+        const el = document.createElement('div'), n = IMGS[0] ? 1 : 0;
+        el.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;filter:brightness(' + (dim == null ? 0.85 : dim) + ');background:' + (n ? `url("${IMGS[0]}") center / cover no-repeat` :
+          'radial-gradient(55% 32% at 28% 26%, rgba(243,237,226,.5), rgba(243,237,226,0) 70%), radial-gradient(45% 30% at 78% 52%, rgba(154,120,110,.45), rgba(154,120,110,0) 70%), ' +
+          'radial-gradient(80% 45% at 50% 108%, rgba(31,52,96,.75), rgba(31,52,96,0) 72%), radial-gradient(40% 25% at 18% 70%, rgba(205,196,184,.28), rgba(205,196,184,0) 70%), linear-gradient(172deg, #4a4f5a, #23262d 60%, #15171c)') + ';';
+        root.appendChild(el);
+        return el;
+      },
+      // 0~1 사이 값을 부드럽게 (천천히 출발, 천천히 도착)
+      ease: x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); },
+      // 0~1 사이 값을 통통 튀게 (살짝 넘쳤다가 제자리로)
+      spring: x => { x = Math.max(0, Math.min(1, x)) - 1; return 1 + 2.70158 * x * x * x + 1.70158 * x * x; },
+      // 화면 한가운데가 (0,0,0)인 3D 공간. 숫자가 작을수록 원근감이 세집니다
+      space(perspective) {
+        root.style.perspective = perspective ? perspective + 'px' : 'none';
+        return api.group(root, 'left:50%;top:50%;');
+      },
+      // 여러 조각을 한꺼번에 돌리거나 옮길 묶음
+      group(parent, extra) {
+        const el = document.createElement('div');
+        el.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;' + (extra || '');
+        parent.appendChild(el);
+        return el;
+      },
+      // 빈 상자 하나. 상자의 중심이 (0,0)에 놓입니다 (UI 모션에서 사용)
+      box(parent, w, h, css) {
+        const el = document.createElement('div');
+        el.style.cssText = `position:absolute;left:0;top:0;box-sizing:border-box;width:${w}px;height:${h}px;margin:${-h / 2}px 0 0 ${-w / 2}px;font-family:${FONT};` + (css || '');
+        parent.appendChild(el);
+        return el;
+      },
+      // 카드 한 장. 카드의 중심이 (0,0)에 놓입니다 (카드 모션에서 사용)
+      card(parent, i, w, h, twoSided) {
+        const el = api.box(parent, w, h, 'overflow:hidden;'), s = el.style;
+        s.borderRadius = Math.min(w, h) * (CFG.radius || 0) + 'px';
+        s.backfaceVisibility = s.webkitBackfaceVisibility = twoSided ? 'visible' : 'hidden';
+        s.background = api.paint(i);
+        return el;
+      }
+    };
+  
+    function build() {
+      const W = root.clientWidth, H = root.clientHeight;
+      if (!W || !H || size === W + 'x' + H) return;
+      size = W + 'x' + H;
+      if (frame && frame.dispose) frame.dispose();   // WebGL 모션은 다시 만들기 전에 정리
+      root.textContent = '';
+      api.W = W; api.H = H; api.u = Math.min(W, H);
+      if (LIVE && !TRY) { measure(); live.s = live.ts; }
+      frame = motion(api);
+      frame(time);
+      runs(root);
+      if (watch) watch.takeRecords();   // 방금 만든 장면은 위에서 다 봤으니 쌓인 기록은 버림
+    }
+    // 한 글줄 안에 한글과 영문·숫자가 섞였는데 영문 전용 글꼴(Anton·Inter 등)이 앞에 서 있으면,
+    // 그 글줄은 글꼴 목록 뒤쪽의 한글 글꼴로 통째로 씁니다 (영문 글꼴과 한글 글꼴이 한 줄에서 따로 놀지 않게)
+    const LATIN = /^(Anton|Archivo|Instrument Serif|Inter|JetBrains Mono)$/i;
+    function runs(top) {
+      const walk = document.createTreeWalker(top, NodeFilter.SHOW_TEXT), seen = new Set();
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) if (n.parentElement) seen.add(n.parentElement);
+      seen.forEach(el => {
+        let own = '';
+        el.childNodes.forEach(c => { if (c.nodeType === 3) own += c.nodeValue; });
+        if (!/[\u3131-\u318e\uac00-\ud7a3]/.test(own) || !/[A-Za-z0-9]/.test(own)) return;
+        const list = getComputedStyle(el).fontFamily.split(',').map(f => f.trim().replace(/^["']|["']$/g, ''));
+        if (!LATIN.test(list[0])) return;
+        el.style.fontFamily = list.filter(f => !LATIN.test(f)).map(f => /^[a-z-]+$/.test(f) ? f : '"' + f + '"').join(',');
+      });
+    }
+    // 장면이 글자를 바꾸면 바뀐 곳만 다시 봅니다
+    const watch = window.MutationObserver ? new MutationObserver(list => mend(list)) : null;
+    const mend = list => list.forEach(r => { const el = r.target.nodeType === 3 ? r.target.parentElement : r.target; if (el && root.contains(el)) runs(el); });
+    if (watch) watch.observe(root, { childList: true, characterData: true, subtree: true });
+    function tick(now) {
+      raf = requestAnimationFrame(tick);
+      const dt = Math.max(0, Math.min((now - last) / 1000, 0.1));
+      time += dt * CFG.speed;                       // 흐른 시간만큼 (뒤로 가지 않게)
+      if (CFG.once && time > CFG.once) time = CFG.once;   // 한 번만: 화면에 들어오면 한 번 재생하고 이 초의 장면에서 멈춤
+      last = now;
+      if (LIVE) follow(dt);
+      if (frame) frame(time);
+    }
+    // 스크롤 진행: CONFIG.track이 있으면 그 칸(키 큰 칸 안에 이 상자를 position:sticky로 넣은 경우)을 다 내려가는 정도, 없으면 이 상자가 화면 아래에서 위로 지나가는 정도
+    function measure() {
+      const el = CFG.track ? document.querySelector(CFG.track) : root;
+      if (!el) return;
+      const r = el.getBoundingClientRect(), vh = window.innerHeight || 1;
+      live.ts = Math.max(0, Math.min(1, CFG.track ? -r.top / Math.max(1, r.height - vh) : (vh - r.top) / (vh + r.height)));
+    }
+    // 진짜 마우스·스크롤 값을 부드럽게 따라감
+    function follow(dt) {
+      const k = 1 - Math.exp(-dt * 14);
+      live.x += (live.tx - live.x) * k;
+      live.y += (live.ty - live.y) * k;
+      live.over += ((live.on ? 1 : 0) - live.over) * (1 - Math.exp(-dt * 6));
+      live.down += ((live.press ? 1 : 0) - live.down) * (1 - Math.exp(-dt * 18));
+      if (!TRY) { measure(); live.s += (live.ts - live.s) * (1 - Math.exp(-dt * 10)); }
+    }
+    const spot = e => {
+      const r = root.getBoundingClientRect();
+      live.tx = (e.clientX - r.left) * root.clientWidth / (r.width || 1);
+      live.ty = (e.clientY - r.top) * root.clientHeight / (r.height || 1);
+      if (!live.ready) { live.x = live.tx; live.y = live.ty; live.ready = true; }
+    };
+    // 멈춰 있을 때(일시 정지·동작 줄이기 설정)도 마우스에는 바로 반응
+    const poke = () => { if (playing || !frame) return; live.x = live.tx; live.y = live.ty; live.over = live.on ? 1 : 0; live.down = live.press ? 1 : 0; frame(time); };
+    const hands = {
+      pointerenter: e => { spot(e); live.on = true; poke(); },
+      pointermove: e => { spot(e); live.on = true; poke(); },
+      pointerleave: () => { live.on = false; live.press = false; poke(); },
+      pointerdown: e => { spot(e); live.on = live.press = true; poke(); },
+      pointerup: () => { live.press = false; poke(); }
+    };
+    if (LIVE) Object.keys(hands).forEach(k => root.addEventListener(k, hands[k]));
+    // 화면에 보일 때만 움직입니다
+    function sync() {
+      const on = want && seen;
+      if (on && !playing) { playing = true; last = performance.now(); raf = requestAnimationFrame(tick); }
+      if (!on && playing) { playing = false; cancelAnimationFrame(raf); }
+    }
+  
+    Object.assign(root.style, { position: 'relative', overflow: 'hidden', background: CFG.bg, aspectRatio: CFG.ratio });
+    build();
+    const ro = new ResizeObserver(() => { clearTimeout(timer); timer = setTimeout(build, 100); });
+    const io = new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; sync(); });
+    // 웹폰트로 그리는 모션은 폰트가 도착하면 크기를 다시 재서 그립니다
+    const refit = () => { if (frame && (frame.fonts || drew)) { size = ''; build(); } };
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', refit);
+    ro.observe(root);
+    io.observe(root);
+    sync();
+  
+    return {
+      play() { want = true; sync(); },
+      pause() { want = false; sync(); },
+      restart() { time = 0; if (frame) frame(time); },
+      seek(t) { time = t; if (frame) frame(time); if (watch) mend(watch.takeRecords()); },   // t초의 장면으로 건너뜀 (영상으로 한 장씩 찍을 때)
+      now() { return time; },                       // 지금 몇 초의 장면인지 (발표기에서 씀)
+      motion() { return frame; },                   // 모션이 돌려준 장면 함수 (frame.steps 같은 정보를 읽을 때)
+      slots() { return used.size || usedArt.size; },   // 이 장면이 쓰는 그림 칸 수 (사이트의 '내 사진' 칸)
+      destroy() { want = false; sync(); if (LIVE) Object.keys(hands).forEach(k => root.removeEventListener(k, hands[k])); ro.disconnect(); io.disconnect(); if (watch) watch.disconnect(); clearTimeout(timer); if (document.fonts && document.fonts.removeEventListener) document.fonts.removeEventListener('loadingdone', refit); if (frame && frame.dispose) frame.dispose(); root.textContent = ''; }
+    };
+  }
+
+  qmEngine(document.getElementById('qm-brh-one-line'), CONFIG, br4Quote);
+})();
+</script>
+</body>
+</html>
