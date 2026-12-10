@@ -232,7 +232,7 @@ footer{padding:36px 0 70px;text-align:center;font-size:13.5px;color:var(--mute)}
 .gift p.spon{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:6px 14px;border-radius:999px;background:var(--acs);font-size:13px;font-weight:800;color:var(--ink)}
 .gift p.spon img{height:17px;width:auto}
 .ways{display:grid;gap:10px;align-content:start}
-.way{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:15px 18px;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.way{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:15px 18px;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
 .way .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--soft);font-size:22px}
 .way h4{margin:0;font-size:16.5px;font-weight:900;letter-spacing:-.03em}.way h4 time{margin-left:8px;font-size:12.5px;font-weight:800;color:var(--ac)}
 .way p{margin:3px 0 0;font-size:14px;color:var(--body);line-height:1.5}.way p b{color:var(--ac)}
@@ -459,9 +459,9 @@ body{background:radial-gradient(900px 520px at 85% 0%,rgba(250,196,207,.45),tran
     </div>
    </div>
    <div class="ways reveal d2">
-    <div class="way"><span class="ic" aria-hidden="true"><img src="assets/bong-17.webp" alt=""></span><div><h4>WORKFLOW 지도<time id="w1">19:00</time></h4><p>네 구간 11단계. 단계마다 <b>먼저 정할 것과 남길 것</b>을 짚어요.</p></div><span class="n"><b>1</b>차시</span></div>
-    <div class="way"><span class="ic" aria-hidden="true"><img src="assets/fav-07.webp" alt=""></span><div><h4>AI 작업실 열쇠<time id="w2">20:00</time></h4><p>실습실 1단계와 제목 수술실을 <b>내 주제로</b> 직접 써요. 오늘 AI는 1인 10회.</p></div><span class="n"><b>2</b>차시</span></div>
-    <div class="way"><span class="ic" aria-hidden="true"><img src="assets/bong-28.webp" alt=""></span><div><h4>1등급 47편<time id="w3">21:00</time></h4><p>2026 전국 1등급 보고서를 <b>11단계 순서로</b> 펼쳐 보고 질문을 나눠요.</p></div><span class="n"><b>3</b>차시</span></div>
+    <div class="way"><div><h4>WORKFLOW 지도<time id="w1">19:00</time></h4><p>네 구간 11단계. 단계마다 <b>먼저 정할 것과 남길 것</b>을 짚어요.</p></div><span class="n"><b>1</b>차시</span></div>
+    <div class="way"><div><h4>AI 작업실 열쇠<time id="w2">20:00</time></h4><p>실습실 1단계와 제목 수술실을 <b>내 주제로</b> 직접 써요. 오늘 AI는 1인 10회.</p></div><span class="n"><b>2</b>차시</span></div>
+    <div class="way"><div><h4>1등급 47편<time id="w3">21:00</time></h4><p>2026 전국 1등급 보고서를 <b>11단계 순서로</b> 펼쳐 보고 질문을 나눠요.</p></div><span class="n"><b>3</b>차시</span></div>
     <p class="gnote">질문은 채팅창에 <b>단계 번호 + 질문</b>으로 남겨 주세요. 3차시 질의응답 때 순서대로 답해요.</p>
    </div>
   </div>
@@ -576,7 +576,7 @@ var SL=[
 var hm=function(x){var a=x.split(':');return +a[0]*60+ +a[1]};
 var TOT=hm(SL[SL.length-1].e)-hm(SL[0].s);
 $('#fbar').innerHTML=SL.map(function(x,i){return '<i class="'+(x.rest?'o':'s')+'" style="flex:'+(hm(x.e)-hm(x.s))+'"></i>'}).join('');
-$('#slots').innerHTML=SL.map(function(x){return '<div class="slot'+(x.rest?' rest':'')+'" data-s="'+x.s+'" data-e="'+x.e+'"><img src="'+x.img+'" alt=""><time>'+x.s+' – '+x.e+'</time><h3>'+esc(x.h)+'</h3><p>'+esc(x.p)+'</p></div>'}).join('');
+$('#slots').innerHTML=SL.map(function(x){return '<div class="slot'+(x.rest?' rest':'')+'" data-s="'+x.s+'" data-e="'+x.e+'"><time>'+x.s+' – '+x.e+'</time><h3>'+esc(x.h)+'</h3><p>'+esc(x.p)+'</p></div>'}).join('');
 $('#slots').style.gridTemplateColumns=SL.map(function(x){return (x.rest?'minmax(0,.62fr)':'minmax(0,1.3fr)')}).join(' ');
 $('#padList').innerHTML=['1차시 '+SL[0].s+' WORKFLOW 지도','2차시 '+SL[2].s+' 실습실 · 제목 수술실','3차시 '+SL[4].s+' 1등급 47편','오늘 AI는 1인 10회'].map(function(t){return '<li>'+esc(t)+'</li>'}).join('');
 $('#t1').textContent=SL[0].s+' – '+SL[0].e+' · '+(hm(SL[0].e)-hm(SL[0].s))+'분';$('#w1').textContent=SL[0].s;$('#w2').textContent=SL[2].s;$('#w3').textContent=SL[4].s;
