@@ -335,6 +335,23 @@ body{background:radial-gradient(900px 520px at 85% 0%,rgba(250,196,207,.45),tran
 .pgrid .pc .av.tall img.char{height:190px}
 .pgrid .pc .host{background:var(--ac)}
 @media(max-width:900px){.iawd{grid-template-columns:1fr}.ibooks{grid-template-columns:repeat(3,minmax(0,1fr))}.istat{grid-template-columns:1fr 1fr}}
+
+/* 강사 카드: 크리스마스 무대 */
+.greet{grid-template-columns:340px minmax(0,1fr)}
+.gwrap{position:relative}
+.gwrap .gph{overflow:hidden;background:radial-gradient(120% 90% at 50% 100%,#F7B8C5 0%,#E0405C 38%,#A0122E 72%,#6E0A1F 100%);box-shadow:0 40px 80px -36px rgba(160,18,46,.65),0 0 0 8px #fff,0 0 0 9px #F2C9D2;border-radius:22px}
+.gwrap .gph::after{inset:-20px;border:1.5px solid #E7C77E;border-radius:30px;opacity:.9}
+.gph .glow{position:absolute;left:50%;top:44%;width:150%;aspect-ratio:1;translate:-50% -50%;background:repeating-conic-gradient(from 0deg,rgba(255,236,190,.28) 0 8deg,rgba(255,255,255,0) 8deg 20deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 62%);mask:radial-gradient(circle,#000 0,transparent 62%);animation:gspin 26s linear infinite;z-index:0}
+.gph .gsnow{position:absolute;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,.9) 0 1.6px,transparent 2.2px),radial-gradient(circle,rgba(255,255,255,.6) 0 1.1px,transparent 1.7px);background-size:46px 46px,29px 29px;background-position:0 0,14px 20px;animation:gfall 9s linear infinite;z-index:0;opacity:.8}
+.gph img{filter:drop-shadow(0 0 18px rgba(255,240,210,.55)) drop-shadow(0 20px 18px rgba(60,0,15,.35))!important}
+.gwrap .gtag{position:absolute;left:50%;bottom:-14px;translate:-50% 0;z-index:2;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.95);color:#A0122E;font-size:11.5px;font-weight:900;letter-spacing:.28em;white-space:nowrap;box-shadow:0 8px 18px -8px rgba(60,0,15,.5)}
+.gwrap .gs{position:absolute;color:#E7B85A;z-index:3;animation:tw 2.4s ease-in-out infinite}.gwrap .gs svg{width:100%;height:100%;display:block}
+.gwrap .gs.a{top:-26px;left:-22px;width:40px}.gwrap .gs.b{top:18%;right:-30px;width:26px;animation-delay:-.8s;color:#fff;filter:drop-shadow(0 0 6px #E7B85A)}
+.gwrap .gs.c{bottom:22%;left:-30px;width:22px;animation-delay:-1.5s;color:#C8203D}.gwrap .gs.d{bottom:-22px;right:-14px;width:34px;animation-delay:-.4s}
+@keyframes gspin{to{rotate:360deg}}
+@keyframes gfall{to{background-position:0 46px,14px 49px}}
+.gtx .nm{background:linear-gradient(transparent 62%,#FCD6DE 62%);display:table;padding-right:6px}
+@media(max-width:760px){.gtx .nm{margin-left:auto;margin-right:auto}.greet{grid-template-columns:1fr}.gwrap{width:min(66vw,260px)}.gwrap .gph{width:100%}}
 </style>
 
 <body>
@@ -429,7 +446,7 @@ body{background:radial-gradient(900px 520px at 85% 0%,rgba(250,196,207,.45),tran
   <span class="kicker reveal">INSTRUCTOR</span>
   <h2 class="sec-h reveal d1">오늘 함께할 <em>두목쿼카</em></h2>
   <div class="greet">
-   <div class="gph reveal d1" id="gph"><img src="img/quokka_zoom_wave.webp" alt="흰 헤드셋을 쓰고 손 흔드는 쿼카쌤 캐릭터"></div>
+   <div class="gwrap reveal d1"><div class="gph" id="gph"><span class="glow" aria-hidden="true"></span><span class="gsnow" aria-hidden="true"></span><img src="img/quokka_zoom_wave.webp" alt="흰 헤드셋을 쓰고 손 흔드는 쿼카쌤 캐릭터"></div><span class="gtag">DUMOK QUOKA</span><i class="gs a" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12z"/></svg></i><i class="gs b" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12z"/></svg></i><i class="gs c" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12z"/></svg></i><i class="gs d" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12z"/></svg></i></div>
    <div class="gtx reveal d2">
     <span class="org">평택 종덕초등학교 교사</span>
     <p class="nm"><small>두목쿼카 · 쿼카쌤</small>김햇살</p>
