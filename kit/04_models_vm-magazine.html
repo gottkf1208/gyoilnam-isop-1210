@@ -329,7 +329,7 @@
       grain(n * 97 + 13);
     } else if (n === 0) {           // 크림 바탕에 큰 숫자
       fill(PAPER);
-      text('QUOKA  —  2026', 44, 78, 17, INK, 700);
+      text('AI CLASS  —  2026', 44, 78, 17, INK, 700);
       text('140', 34, 318, 236, INK, 800);
       g.fillStyle = INK;
       g.fillRect(44, 350, 424, 2);
@@ -341,17 +341,17 @@
       ['수업 나눔', 'AI 융합', '사회정서', '프로젝트'].forEach((w, k) => text(w, 468, 318 + k * 46, 31, k === 1 ? '#c98a98' : PAPER, 700, 'right'));
     } else if (n === 2) {           // 버건디 바탕에 큰 낱말
       fill(WINE);
-      text('Q.U.O.K.A', 44, 78, 19, '#ffffff', 700);
+      text('A.I.C.L.A.S.S', 44, 78, 19, '#ffffff', 700);
       text('함께', 30, 420, 200, '#ffffff', 800);
     } else if (n === 3) {           // 크림 바탕에 반원 무늬
       fill(PAPER);
-      text('함께 웃으며 연구', 44, 96, 30, INK, 700);
+      text('함께 웃으며 배우기', 44, 96, 30, INK, 700);
       g.fillStyle = INK;
       for (let y = 276; y < S + 64; y += 64) for (let x = 32 + ((y - 276) / 64 % 2) * 32; x < S + 64; x += 64) { g.beginPath(); g.arc(x, y, 32, Math.PI, 0); g.fill(); }
     } else if (n === 4) {           // 네이비 액자 안에 작은 그림
       fill(NAVY);
       g.drawImage(qmArt(4, true).cv, 106, 84, 300, 300);
-      text('quoka lab', 106, 432, 22, PAPER, 700);
+      text('class lab', 106, 432, 22, PAPER, 700);
     } else if (n === 5) {           // 먹 바탕에 점으로 찍은 원
       fill('#1b1b1d');
       for (let y = 76; y <= 436; y += 30) for (let x = 76; x <= 436; x += 30) if (Math.hypot(x - 256, y - 256) < 172) disc(x, y, 9, PAPER);
