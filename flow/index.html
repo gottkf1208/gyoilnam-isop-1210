@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 작업실에서 끝내는 연구대회 보고서 · 12.10 연수 흐름</title>
+<meta name="description" content="12. 10.(목) 19:00–22:00 ZOOM · 세 차시, 세 개의 선물">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--ink:#16161C;--body:#3C3C47;--mute:#787884;--line:#ECE3E6;--paper:#FCFBFB;--pk:#E5326F;--pk2:#C21F59;--pks:#FDEBF1}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{font:16px/1.6 'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--ink);background:var(--paper);word-break:keep-all;overflow:hidden}
+a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
+img{display:block;max-width:100%}
+:focus-visible{outline:3px solid var(--pk);outline-offset:2px}
+
+/* 상단 */
+.top{position:fixed;inset:0 0 auto 0;z-index:30;height:60px;display:flex;align-items:center;gap:16px;padding:0 28px;background:rgba(252,251,251,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .brand{font-weight:800;font-size:15px;letter-spacing:-.02em;white-space:nowrap}
+.top .brand b{color:var(--pk)}
+.top nav{margin-left:auto;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.top nav::-webkit-scrollbar{display:none}
+.top nav button{border:0;background:none;padding:7px 11px;border-radius:9px;font-size:14px;font-weight:700;color:#5A5A66;white-space:nowrap}
+.top nav button:hover{background:var(--pks);color:var(--pk2)}
+.top nav button[aria-current="true"]{color:var(--pk);background:var(--pks)}
+
+/* 화면 넘기기 */
+.deck{height:100%;display:flex;transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+.screen{flex:0 0 100vw;height:100%;padding:92px 56px 84px;overflow-y:auto;position:relative}
+.inner{max-width:1120px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;justify-content:center}
+.kicker{font-size:13px;font-weight:800;letter-spacing:.22em;color:var(--pk)}
+h1,h2{margin:10px 0 0;letter-spacing:-.035em;line-height:1.22}
+h2{font-size:clamp(30px,3.6vw,46px);font-weight:800}
+h2 em,h1 em{font-style:normal;color:var(--pk)}
+.lead{margin:14px 0 0;font-size:18px;color:var(--body);max-width:760px}
+
+/* 하단 */
+.foot{position:fixed;inset:auto 0 0 0;z-index:30;height:64px;display:flex;align-items:center;justify-content:center;gap:18px}
+.foot .arrow{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:18px;font-weight:700;color:var(--ink)}
+.foot .arrow:hover{border-color:var(--pk);color:var(--pk)}
+.foot .arrow:disabled{opacity:.3;cursor:default}
+.dots{display:flex;gap:8px}
+.dots button{width:8px;height:8px;padding:0;border:0;border-radius:4px;background:#D9D0D4;transition:width .3s,background .3s}
+.dots button[aria-current="true"]{width:26px;background:var(--pk)}
+
+/* 1. 표지 */
+.cover{padding:0;background:linear-gradient(90deg,rgba(247,247,248,.96) 0,rgba(247,247,248,.9) 34%,rgba(247,247,248,0) 58%),#F6F6F7 url(img/santa_cover.jpg) right bottom/cover no-repeat}
+@media (max-aspect-ratio:3/2){.cover{background:linear-gradient(90deg,rgba(247,247,248,.97) 0,rgba(247,247,248,.92) 48%,rgba(247,247,248,0) 72%),#F6F6F7 url(img/santa_cover.jpg) right bottom/cover no-repeat}}
+.cover .inner{max-width:none;padding:92px 0 84px 7vw}
+.cover .txt{max-width:600px}
+.cover h1{font-size:clamp(38px,5vw,66px);font-weight:900}
+.cover .sub{margin:18px 0 0;font-size:19px;color:var(--body);font-weight:600}
+.cover .meta{display:flex;gap:28px;margin:34px 0 0;padding:18px 0 0;border-top:1px solid #DCD6D8;max-width:520px}
+.cover .meta div small{display:block;font-size:12px;font-weight:800;letter-spacing:.16em;color:var(--mute)}
+.cover .meta div b{font-size:20px;font-weight:800}
+.cd{margin-top:26px;font-size:15px;font-weight:700;color:var(--body)}
+.cd b{color:var(--pk);font-size:22px;font-variant-numeric:tabular-nums;margin-left:6px}
+
+/* 2. 흐름 */
+.tl{margin:34px 0 0;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:170px 120px 1fr;gap:20px;align-items:center;padding:18px 6px;border-bottom:1px solid var(--line);transition:background .3s}
+.row .t{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+.row .tag{font-size:13px;font-weight:800;letter-spacing:.08em;color:var(--pk)}
+.row .what b{display:block;font-size:19px;font-weight:800;letter-spacing:-.02em}
+.row .what span{color:var(--mute);font-size:15px}
+.row.rest .what b{font-size:16px;color:var(--mute);font-weight:700}
+.row.rest .tag{color:var(--mute)}
+.row.now{background:var(--pks)}
+.row.now .tag::after{content:"  지금";color:var(--pk2)}
+.note{margin:16px 0 0;font-size:14px;color:var(--mute)}
+
+/* 차시 화면 */
+.sess-head{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.sess-head .time{font-size:16px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
+.bands{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:34px 0 0;border-top:2px solid var(--ink)}
+.band{padding:16px 18px 6px 0}
+.band+.band{padding-left:18px;border-left:1px solid var(--line)}
+.band h3{margin:0 0 10px;font-size:14px;font-weight:800;letter-spacing:.04em;color:var(--pk)}
+.band ol{list-style:none;margin:0;padding:0}
+.band li{display:flex;gap:10px;padding:7px 0;font-size:16px;font-weight:600;line-height:1.45}
+.band li i{font-style:normal;flex:none;width:22px;font-weight:800;color:var(--mute);font-variant-numeric:tabular-nums}
+.points{list-style:none;margin:32px 0 0;padding:0;border-top:2px solid var(--ink)}
+.points li{display:grid;grid-template-columns:200px 1fr;gap:24px;padding:16px 0;border-bottom:1px solid var(--line)}
+.points li b{font-size:17px;font-weight:800}
+.points li span{color:var(--body);font-size:16px}
+.gift{margin:26px 0 0;font-size:15px;color:var(--body);padding-left:14px;border-left:3px solid var(--pk)}
+
+/* 강사 소개 (cnfta 소개 그대로) */
+.inst{display:grid;grid-template-columns:300px 1fr;gap:44px;margin-top:30px;align-items:start}
+.inst-card .ph{aspect-ratio:1/1;border-radius:20px;overflow:hidden;background:#F4EEF0}
+.inst-card .ph img{width:100%;height:100%;object-fit:cover}
+.inst-card h3{margin:18px 0 0;font-size:24px;font-weight:800;letter-spacing:-.02em}
+.inst-card h3 small{display:block;font-size:14px;color:var(--mute);font-weight:700;margin-top:2px}
+.inst-card .aff{margin:10px 0 0;font-size:15px;color:var(--body);line-height:1.6}
+.inst-card .ch{margin:10px 0 0;font-size:14.5px}
+.inst-card .ch a{text-decoration:none;color:var(--pk2)}
+.sns{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.sns a{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:700;text-decoration:none;background:#fff}
+.sns a:hover{border-color:var(--pk);color:var(--pk)}
+.sns svg{width:15px;height:15px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+.stats .st{padding:14px 16px 14px 0}
+.stats .st+.st{padding-left:16px;border-left:1px solid var(--line)}
+.stats small{font-size:11.5px;font-weight:800;letter-spacing:.16em;color:var(--mute)}
+.stats .v{margin:2px 0 0;font-size:30px;font-weight:900;letter-spacing:-.03em}
+.stats .v i{font-style:normal;font-size:15px;font-weight:700;margin-left:2px}
+.stats span{display:block;font-size:13px;color:var(--body);line-height:1.4}
+.blk{margin-top:24px}
+.blk h4{margin:0;font-size:12.5px;font-weight:800;letter-spacing:.2em;color:var(--pk)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{padding:6px 12px;border:1px solid var(--line);border-radius:999px;font-size:14px;font-weight:600;background:#fff}
+.awd{margin-top:8px}
+.awd .yr{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.awd .yr b{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
+.awd ul{margin:0;padding:0;list-style:none}
+.awd li{font-size:15px;line-height:1.6}
+.awd em{font-style:normal;font-weight:800;color:var(--pk2)}
+.books{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:12px}
+.book{text-decoration:none}
+.book .cv{aspect-ratio:3/4;border-radius:8px;overflow:hidden;background:#F2EEF0;box-shadow:0 8px 18px -12px rgba(0,0,0,.45)}
+.book .cv img{width:100%;height:100%;object-fit:cover}
+.book p{margin:8px 0 0;font-size:13px;font-weight:700;line-height:1.4}
+.book small{display:block;font-weight:500;color:var(--mute);font-size:12px}
+.acts{margin-top:8px}
+.acts div{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+
+/* 마무리 */
+.closing{background:#F7F8F9 url(img/snow_bg.jpg) center/cover no-repeat}
+.closing .inner{align-items:center;text-align:center}
+.closing h2{font-size:clamp(32px,4vw,52px)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:34px auto 0;max-width:900px;text-align:left;border-top:2px solid var(--ink);background:rgba(255,255,255,.7)}
+.three div{padding:16px 20px}
+.three div+div{border-left:1px solid var(--line)}
+.three b{display:block;font-size:17px;font-weight:800}
+.three span{font-size:15px;color:var(--body)}
+.closing .bye{margin-top:30px;font-size:18px;font-weight:700}
+
+@media (max-width:900px){
+ .screen{padding:84px 22px 80px}
+ .top .brand{display:none}.top{padding:0 12px}
+ .cover{background-position:72% bottom}
+ .cover .inner{padding:84px 22px 80px;justify-content:flex-start}
+ .cover .txt{background:rgba(255,255,255,.78);padding:18px;border-radius:16px}
+ .row{grid-template-columns:1fr;gap:2px}
+ .bands{grid-template-columns:1fr 1fr}
+ .band:nth-child(3){padding-left:0;border-left:0}
+ .points li{grid-template-columns:1fr;gap:2px}
+ .inst{grid-template-columns:1fr}.inst-card{max-width:320px}
+ .stats{grid-template-columns:1fr 1fr}
+ .books{grid-template-columns:repeat(3,1fr)}
+ .three{grid-template-columns:1fr}.three div+div{border-left:0;border-top:1px solid var(--line)}
+}
+@media (prefers-reduced-motion:reduce){.deck{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">12.10 연수 · <b>세 개의 선물</b></div>
+  <nav id="nav" aria-label="화면 이동"></nav>
+</header>
+
+<main class="deck" id="deck">
+
+  <!-- 1. 표지 -->
+  <section class="screen cover" data-name="처음" aria-label="표지">
+    <div class="inner"><div class="txt">
+      <span class="kicker">ONLINE · ZOOM · 12.10</span>
+      <h1>AI 작업실에서 끝내는<br><em>연구대회 보고서</em></h1>
+      <p class="sub">세 시간, 세 개의 선물을 차례로 풀어요.</p>
+      <div class="meta">
+        <div><small>날짜</small><b>12. 10.(목)</b></div>
+        <div><small>시간</small><b id="coverTime">19:00–22:00</b></div>
+        <div><small>장소</small><b>ZOOM</b></div>
+      </div>
+      <p class="cd" id="cd"></p>
+    </div></div>
+  </section>
+
+  <!-- 2. 흐름 -->
+  <section class="screen" data-name="오늘의 흐름" aria-label="오늘의 흐름">
+    <div class="inner">
+      <span class="kicker">TODAY'S FLOW</span>
+      <h2>세 시간, <em>이렇게</em> 함께해요</h2>
+      <p class="lead">50분씩 세 차시. 차시 사이에 10분 쉬어요. 질문은 채팅창에 언제든 남겨 주세요.</p>
+      <div class="tl" id="tl"></div>
+      <p class="note">지금 진행 중인 칸에 분홍 띠가 붙어요.</p>
+    </div>
+  </section>
+
+  <!-- 3. 1차시 -->
+  <section class="screen" data-name="1차시" aria-label="1차시">
+    <div class="inner">
+      <div class="sess-head"><span class="kicker">GIFT 1 · 1차시</span><span class="time" data-slot="s1"></span></div>
+      <h2>WORKFLOW <em>11단계</em> 한 번에 잡기</h2>
+      <p class="lead">보고서 전체 지도를 펼쳐요. 단계마다 먼저 정할 것과 남길 것을 짚어요.</p>
+      <div class="bands">
+        <div class="band"><h3>방향 잡기</h3><ol>
+          <li><i>1</i>내 교실 문제와 총론 읽기</li>
+          <li><i>2</i>자기 분석 &amp; 대회 고르기</li>
+          <li><i>3</i>입상작 뜯어보기 &amp; 이론 찾기</li></ol></div>
+        <div class="band"><h3>설계하기</h3><ol>
+          <li><i>4</i>컨셉·테마 정하기</li>
+          <li><i>5</i>제목 짓기</li>
+          <li><i>6</i>실천과제·모듈 설계</li>
+          <li><i>7</i>구조화 틀 완성과 용어 정의</li>
+          <li><i>8</i>아이콘 세트 &amp; 계획서 완성</li></ol></div>
+        <div class="band"><h3>실천 기록</h3><ol>
+          <li><i>9</i>실천하며 증거 남기기</li></ol></div>
+        <div class="band"><h3>보고서</h3><ol>
+          <li><i>10</i>보고서 쓰기</li>
+          <li><i>11</i>편집·요약서·제출</li></ol></div>
+      </div>
+      <p class="gift">1~8단계가 계획서까지, 9~11단계가 실천·보고서·제출이에요. 처음 적은 내 교실 문제 한 문장이 결론까지 이어져요.</p>
+    </div>
+  </section>
+
+  <!-- 4. 2차시 -->
+  <section class="screen" data-name="2차시" aria-label="2차시">
+    <div class="inner">
+      <div class="sess-head"><span class="kicker">GIFT 2 · 2차시</span><span class="time" data-slot="s2"></span></div>
+      <h2>AI 작업실에서 <em>직접</em> 해 보기</h2>
+      <p class="lead">연구 워크플로우 스튜디오에 로그인하고, 제 화면을 보며 내 주제로 따라 써요.</p>
+      <ul class="points">
+        <li><b>둘러보기 5분</b><span>메뉴는 11단계를 따라가요. 방향 잡기, 설계하기, 실천·보고서.</span></li>
+        <li><b>실습실 1단계</b><span>장면을 적으면 스튜디오가 물어요. 대답을 한 문장으로 모아 줘요.</span></li>
+        <li><b>제목 수술실</b><span>후보를 받고, 내 말로 고치고, 다시 점검해요.</span></li>
+        <li><b>AI 1인 10회</b><span>연수 시간에는 10회. 내 교실 문제, 제목, 구조처럼 결정적인 곳에 써요.</span></li>
+        <li><b>내 말로 바꾸기</b><span>AI 초안은 내 수업의 언어로 고치고, 쓴 흔적은 표기문으로 남겨요.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 5. 3차시 -->
+  <section class="screen" data-name="3차시" aria-label="3차시">
+    <div class="inner">
+      <div class="sess-head"><span class="kicker">GIFT 3 · 3차시</span><span class="time" data-slot="s3"></span></div>
+      <h2>실제 보고서로 보는 <em>구성·표현 전략</em></h2>
+      <p class="lead">2026 전국 1등급 47편을 11단계 순서대로 펼쳐 봐요.</p>
+      <ul class="points">
+        <li><b>47편</b><span>대회별 조회수 상위 38편과 강사가 고른 9편. 요약서와 용어 정의 원본을 봐요.</span></li>
+        <li><b>11단계 순서로</b><span>이 장면은 이 보고서로 보면 된다. 단계마다 짚어 드려요.</span></li>
+        <li><b>질의응답</b><span>채팅창에 ‘단계 번호 + 질문’으로 남겨 주세요. 순서대로 답해요.</span></li>
+      </ul>
+      <p class="gift">보고서 원문의 저작권은 원저자에게 있어요. 연수와 연구 참고용으로만 보여 드려요.</p>
+    </div>
+  </section>
+
+  <!-- 6. 강사 소개 1 -->
+  <section class="screen" data-name="두목쿼카" aria-label="오늘 함께할 두목쿼카">
+    <div class="inner">
+      <span class="kicker">INSTRUCTOR</span>
+      <h2>오늘 함께할 <em>두목쿼카</em></h2>
+      <div class="inst">
+        <aside class="inst-card">
+          <div class="ph"><img src="img/quokka_zoom_wave.webp" alt="흰 헤드셋을 쓰고 손 흔드는 쿼카쌤 캐릭터"></div>
+          <h3>김햇살 교사<small>두목쿼카 · 쿼카쌤</small></h3>
+          <p class="aff">평택 종덕초등학교 교사<br>AI융합교육 교사연구회<br>'쿼카(Q.U.O.K.A)' 회장</p>
+          <p class="ch">쌤동네 채널 <a href="https://ssam.teacherville.co.kr/ssam/channel/tabContents.edu?channelId=dumokquoka&amp;page=1&amp;channelCategorySeq=0&amp;orderby=1" target="_blank" rel="noopener"><b>'두목쿼카의 AI 작업실'</b> ↗</a></p>
+          <div class="sns" aria-label="강사 SNS">
+            <a href="https://blog.naver.com/quoka0113" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>블로그</a>
+            <a href="https://www.instagram.com/q.u.o.k.a/" target="_blank" rel="noopener" title="@q.u.o.k.a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>쿼카연구회</a>
+            <a href="https://www.instagram.com/dumok.quoka/" target="_blank" rel="noopener" title="@dumok.quoka"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>인스타그램</a>
+          </div>
+        </aside>
+        <div>
+          <div class="stats" aria-label="숫자로 보는 두목쿼카">
+            <div class="st"><small>QUOKA</small><p class="v">107<i>명</i></p><span>AI융합교육 교사연구회 '쿼카' 회원</span></div>
+            <div class="st"><small>AWARDS</small><p class="v">9<i>개</i></p><span>2018–2026 주요 수상</span></div>
+            <div class="st"><small>BOOKS</small><p class="v">6<i>권</i></p><span>공저 책 · 교재 · 워크북</span></div>
+            <div class="st"><small>TODAY</small><p class="v">180<i>분</i></p><span>12월 10일 함께하는 시간</span></div>
+          </div>
+          <div class="blk"><h4>KEYWORDS</h4><div class="chips">
+            <span class="chip">서울대 대학원 윤리교육과</span><span class="chip">회복적 정의 · 통일교육</span>
+            <span class="chip">AIEDAP 마스터교원 · 2025.11 이달의 마스터교원</span><span class="chip">지식샘터 · SEL 연수 주강사</span>
+            <span class="chip">전학공 연수</span><span class="chip">연구대회 컨설팅</span><span class="chip">찾아가는 학교컨설팅</span>
+          </div></div>
+          <div class="blk"><h4>AWARDS</h4><div class="awd">
+            <div class="yr"><b>2026</b><ul><li>제2회 세계 문화와 영어 수업안 경진대회 <em>대상</em></li><li>천재 T셀파 수업혁신연구대회 <em>우수상</em> (온오프라인융합분과)</li><li>목정 미래교육상 <em>우수상</em></li><li>AI 디지털 교육자료 우수 수업 사례 공모전 <em>장려상</em></li></ul></div>
+            <div class="yr"><b>2025</b><ul><li>천재 T셀파 수업혁신연구대회 <em>우수상</em> (AIDT)</li><li>디피니션 문제G 제1회 문해력 수업 공모전 <em>대상</em></li><li>KERIS 잇다 꾸러미제작단 <em>우수교원</em></li></ul></div>
+            <div class="yr"><b>2024</b><ul><li>보건복지부 학교인구교육 수업 경진대회 <em>대상</em></li></ul></div>
+            <div class="yr"><b>2018</b><ul><li>인성교육 실천사례 연구대회 <em>경기 1등급 · 전국 2등급</em></li></ul></div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. 강사 소개 2 -->
+  <section class="screen" data-name="책·활동" aria-label="두목쿼카의 책과 활동">
+    <div class="inner">
+      <span class="kicker">BOOKS · WORKS</span>
+      <h2>두목쿼카의 <em>책과 활동</em></h2>
+      <div class="books">
+        <a class="book" href="https://www.yes24.com/product/goods/199633301" target="_blank" rel="noopener"><div class="cv"><img src="img/book_allinone_cover.webp" alt=""></div><p>하루 만에 끝내는 All in One 에듀테크<small>공저 · 2026</small></p></a>
+        <div class="book"><div class="cv"><img src="img/book_2027trend_cover.webp" alt=""></div><p>2027 대한민국 미래 교육 트렌드<small>공저 · 뜨인돌 · 2026</small></p></div>
+        <a class="book" href="https://i-screammall.co.kr/goods/detail/11217388" target="_blank" rel="noopener"><div class="cv"><img src="img/book_dokkaebi_cover.webp" alt=""></div><p>도깨비 · 도덕 깨우는 비법서 (4학년)<small>워크북 저자 · 아이스크림 · 2025</small></p></a>
+        <a class="book" href="https://www.yes24.com/product/goods/124940053" target="_blank" rel="noopener"><div class="cv"><img src="img/book_plaza_cover.webp" alt=""></div><p>교실을 광장으로 만들기<small>공저 · 살림터 · 2023</small></p></a>
+        <a class="book" href="https://www.yes24.com/product/goods/117526826" target="_blank" rel="noopener"><div class="cv"><img src="img/book_peace_cover.webp" alt=""></div><p>교실에서 평화 시민 되기<small>공저 · 창비교육 · 2022</small></p></a>
+        <a class="book" href="https://www.uniedu.go.kr/uniedu/home/pds/pdsatcl/view.do?mid=SM00001144&amp;id=21240&amp;ty=DOCUMENT&amp;vw=img&amp;odr=news" target="_blank" rel="noopener"><div class="cv"><img src="img/book_unification_cover.webp" alt=""></div><p>한반도의 오늘과 통일(개정판)<small>초등 평화통일교육 교재 공저 · 2025</small></p></a>
+      </div>
+      <div class="blk"><h4>WORKS</h4><div class="acts">
+        <div>교사크리에이터협회 경기지회 콘텐츠팀 팀장</div>
+        <div>2026 서울대 사범대 교육행정연수원 [연구하는 교사 되기 프로젝트] 쿼카X키인컨설팅 PM</div>
+        <div>국립통일교육원 초등 통일교육 교재 개발 연구원 (2025)</div>
+        <div>i-Scream 도덕 수업자료 개발 교사</div>
+        <div>2026 한국교총 교사권익위원회 위원 · 현장대변인 · 정책자문위원회 위원</div>
+        <div>2026 국가데이터처 통계 연구회 · AI융합교육 교사연구회(한국과학창의재단) · 네이버 티처스랩 연구회 활동</div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- 8. 마무리 -->
+  <section class="screen closing" data-name="마무리" aria-label="마무리">
+    <div class="inner">
+      <span class="kicker">SEE YOU NEXT WEEK</span>
+      <h2>선물은 오늘 열고,<br><em>내일부터</em> 써요</h2>
+      <div class="three">
+        <div><b>강의실 미니강의</b><span>오늘 빠르게 지나간 단계를 다시 봐요.</span></div>
+        <div><b>실습실</b><span>1단계부터 차례로. 11단계를 채우면 요약서가 한글 파일로 나와요.</span></div>
+        <div><b>12월 17일(목) 2차</b><span id="nextTime">19:00–22:00 ZOOM. 막힌 곳은 Q&amp;A에 남겨 주세요.</span></div>
+      </div>
+      <p class="bye">오늘 함께해 주셔서 고마워요, 선생님들 : )</p>
+    </div>
+  </section>
+
+</main>
+
+<div class="foot">
+  <button class="arrow" id="prev" aria-label="이전 화면">‹</button>
+  <div class="dots" id="dots"></div>
+  <button class="arrow" id="next" aria-label="다음 화면">›</button>
+</div>
+
+<script>
+/* ===== 시간표: 여기만 고치면 표지·흐름·차시 화면이 함께 바뀝니다 (한국 시각, 24시간) ===== */
+const DAY = "2026-12-10";
+const SCHEDULE = [
+  { id:"s1", start:"19:00", end:"19:50", tag:"1차시", title:"WORKFLOW 11단계 한 번에 잡기", desc:"첫 번째 선물 · 보고서 전체 지도" },
+  { id:"r1", start:"19:50", end:"20:00", tag:"쉬는 시간", title:"10분 쉬어요", rest:true },
+  { id:"s2", start:"20:00", end:"20:50", tag:"2차시", title:"AI 작업실에서 직접 해 보기", desc:"두 번째 선물 · 내 주제로 써 보기" },
+  { id:"r2", start:"20:50", end:"21:00", tag:"쉬는 시간", title:"10분 쉬어요", rest:true },
+  { id:"s3", start:"21:00", end:"22:00", tag:"3차시", title:"실제 보고서로 보는 구성·표현 전략", desc:"세 번째 선물 · 1등급 47편 + 질의응답" },
+];
+/* ===================================================================================== */
+
+const toDate = hm => new Date(`${DAY}T${hm}:00+09:00`);
+const range = s => `${s.start} – ${s.end}`;
+
+// 흐름 표
+const tl = document.getElementById("tl");
+tl.innerHTML = SCHEDULE.map(s => `
+  <div class="row${s.rest ? " rest" : ""}" data-id="${s.id}">
+    <div class="t">${range(s)}</div>
+    <div class="tag">${s.tag}</div>
+    <div class="what"><b>${s.title}</b>${s.desc ? `<span>${s.desc}</span>` : ""}</div>
+  </div>`).join("");
+document.querySelectorAll("[data-slot]").forEach(el => {
+  const s = SCHEDULE.find(x => x.id === el.dataset.slot);
+  if (s) el.textContent = range(s);
+});
+document.getElementById("coverTime").textContent = `${SCHEDULE[0].start}–${SCHEDULE[SCHEDULE.length-1].end}`;
+
+// 지금 칸 표시 + 표지 카운트다운
+function tick(){
+  const now = new Date();
+  tl.querySelectorAll(".row").forEach(r => {
+    const s = SCHEDULE.find(x => x.id === r.dataset.id);
+    r.classList.toggle("now", now >= toDate(s.start) && now < toDate(s.end));
+  });
+  const start = toDate(SCHEDULE[0].start), end = toDate(SCHEDULE[SCHEDULE.length-1].end);
+  const cd = document.getElementById("cd");
+  if (now < start){
+    const sec = Math.floor((start - now)/1000);
+    if (sec > 86400){ cd.textContent = ""; return; }
+    const h = String(Math.floor(sec/3600)).padStart(2,"0"), m = String(Math.floor(sec%3600/60)).padStart(2,"0"), x = String(sec%60).padStart(2,"0");
+    cd.innerHTML = `시작까지<b>${h}:${m}:${x}</b>`;
+  } else if (now < end){
+    const cur = SCHEDULE.find(s => now >= toDate(s.start) && now < toDate(s.end));
+    cd.innerHTML = cur ? `지금<b>${cur.tag}</b>` : "";
+  } else cd.textContent = "오늘 연수를 마쳤어요. 함께해 주셔서 고마워요.";
+}
+tick(); setInterval(tick, 1000);
+
+// 한 화면씩 넘기기
+const deck = document.getElementById("deck");
+const screens = [...deck.children];
+const nav = document.getElementById("nav"), dots = document.getElementById("dots");
+screens.forEach((s,i) => {
+  const b = document.createElement("button"); b.textContent = s.dataset.name; b.onclick = () => go(i); nav.appendChild(b);
+  const d = document.createElement("button"); d.setAttribute("aria-label", `${i+1}번째 화면: ${s.dataset.name}`); d.onclick = () => go(i); dots.appendChild(d);
+});
+let cur = 0;
+function go(i){
+  cur = Math.max(0, Math.min(screens.length-1, i));
+  deck.style.transform = `translateX(${-cur*100}vw)`;
+  [...nav.children].forEach((b,k) => b.setAttribute("aria-current", k===cur));
+  [...dots.children].forEach((b,k) => b.setAttribute("aria-current", k===cur));
+  document.getElementById("prev").disabled = cur===0;
+  document.getElementById("next").disabled = cur===screens.length-1;
+  screens.forEach((s,k) => s.inert = k!==cur);
+  nav.children[cur].scrollIntoView({block:"nearest", inline:"nearest"});
+  history.replaceState(null, "", `#${cur+1}`);
+}
+document.getElementById("prev").onclick = () => go(cur-1);
+document.getElementById("next").onclick = () => go(cur+1);
+addEventListener("keydown", e => {
+  if (["ArrowRight","PageDown"].includes(e.key) || (e.key===" " && !e.shiftKey)){ e.preventDefault(); go(cur+1); }
+  if (["ArrowLeft","PageUp"].includes(e.key) || (e.key===" " && e.shiftKey)){ e.preventDefault(); go(cur-1); }
+  if (e.key==="Home") go(0);
+  if (e.key==="End") go(screens.length-1);
+});
+let sx = null;
+deck.addEventListener("touchstart", e => sx = e.touches[0].clientX, {passive:true});
+deck.addEventListener("touchend", e => { if (sx===null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 60) go(cur + (dx<0?1:-1)); sx = null; });
+addEventListener("resize", () => go(cur));
+addEventListener("hashchange", () => { const n = parseInt(location.hash.slice(1)); if (n && n-1 !== cur) go(n-1); });
+go(Math.max(0, (parseInt(location.hash.slice(1)) || 1) - 1));
+</script>
+</body>
+</html>
