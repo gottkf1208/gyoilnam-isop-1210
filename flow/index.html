@@ -381,6 +381,20 @@ body{background:radial-gradient(900px 520px at 85% 0%,rgba(250,196,207,.45),tran
 .cloud-empty{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:rgba(255,255,255,.7);font-size:15px;font-weight:700}
 .sq.wide{grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr)}
 @media(max-width:860px){.sq,.sq.wide{grid-template-columns:1fr}.sq-r{border-left:0;border-top:1px solid var(--line)}.sq-l{padding:24px 22px}.sq-r{padding:22px}.scale{grid-template-columns:repeat(5,minmax(0,1fr))}.bars{height:150px;gap:5px}}
+
+/* 설문 슬라이드 */
+.svdeck{margin-top:30px}
+.svnav{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.svb{width:48px;height:48px;border-radius:50%;border:0;background:#fff;box-shadow:inset 0 0 0 1px var(--line),0 10px 20px -16px rgba(140,20,45,.6);font-size:28px;line-height:1;color:var(--ink);cursor:pointer;transition:background .2s,color .2s}
+#svNext{background:var(--ac);color:#fff;box-shadow:0 12px 22px -12px rgba(200,32,61,.8)}.svb:hover{background:var(--ac);color:#fff}.svb:disabled{opacity:.35;cursor:default;background:#fff;color:var(--ink)}
+.svdots{display:flex;gap:6px}.svdots button{height:34px;padding:0 14px;border-radius:999px;border:0;background:var(--soft);box-shadow:inset 0 0 0 1px var(--line);font:inherit;font-size:13px;font-weight:900;letter-spacing:.08em;color:var(--mute);cursor:pointer}
+.svdots button.on{background:var(--ac);color:#fff;box-shadow:none}
+.svc{margin-left:auto;font-size:14px;font-weight:700;color:var(--mute)}.svc b{color:var(--ink);font-size:18px}
+#svTrack.sv{margin-top:0;display:block;position:relative}
+#svTrack .sq{display:none}#svTrack .sq.cur{display:grid;animation:svIn .45s cubic-bezier(.2,.8,.2,1)}
+#svTrack.back .sq.cur{animation-name:svBack}
+@keyframes svIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes svBack{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
 </style>
 
 <body>
@@ -463,7 +477,9 @@ body{background:radial-gradient(900px 520px at 85% 0%,rgba(250,196,207,.45),tran
   <span class="kicker reveal">ICE BREAKING</span>
   <h2 class="sec-h reveal d1">시작 전에 <em>세 가지</em>만 물어볼게요</h2>
   <p class="sec-p reveal d2">이름은 받지 않아요. 누르는 순간 오른쪽에 모두의 결과가 바로 모여요. 다시 누르면 내 답이 바뀌어요.</p>
-  <div class="sv reveal d2">
+  <div class="svdeck reveal d2">
+  <div class="svnav"><button type="button" class="svb" id="svPrev" aria-label="이전 문항">&#8249;</button><div class="svdots" id="svDots"><button type="button" data-i="0">Q1</button><button type="button" data-i="1">Q2</button><button type="button" data-i="2">Q3</button></div><span class="svc"><b id="svCur">1</b> / 3</span><button type="button" class="svb" id="svNext" aria-label="다음 문항">&#8250;</button></div>
+  <div class="sv" id="svTrack">
    <div class="sq">
     <div class="sq-l"><b class="qn">Q1</b><h3>선생님의 AI 활용 점수는?</h3><p>1점부터 10점까지, 스스로 매겨 주세요.</p>
      <div class="scale" id="svScale"></div><div class="scale-k"><span>이제 막 시작</span><span>매일 쓰는 편</span></div></div>
@@ -479,6 +495,7 @@ body{background:radial-gradient(900px 520px at 85% 0%,rgba(250,196,207,.45),tran
      <form class="wform" id="svForm"><input id="svW" maxlength="20" placeholder="예: 수업 기록" autocomplete="off" aria-label="연구대회에 나가는 목적"><button class="btn" type="submit">보내기</button></form><p class="sv-done" id="svDone" hidden></p></div>
     <div class="sq-r"><div class="cloud"><iframe id="svCloud" title="연구대회에 나가는 목적 낱말 구름" loading="lazy"></iframe><p class="cloud-empty" id="svEmpty">첫 답을 기다리고 있어요</p></div></div>
    </div>
+  </div>
   </div>
  </div>
 </section>
@@ -789,6 +806,17 @@ var st=$('#santa');st.addEventListener('click',function(){st.classList.remove('h
  function connect(){try{ws=new WebSocket(API.replace(/^http/,'ws')+'/ws'+Q)}catch(e){return}
   ws.onmessage=function(e){tries=0;try{draw(JSON.parse(e.data))}catch(_){}};
   ws.onclose=function(){ws=null;setTimeout(connect,Math.min(30000,2000*Math.pow(2,tries++)))}}
+
+ /* 한 문항씩 넘기기 */
+ var SQ=$$('#svTrack .sq'),cur=0;
+ function go(i,back){cur=Math.max(0,Math.min(SQ.length-1,i));$('#svTrack').classList.toggle('back',!!back);
+  SQ.forEach(function(q,k){q.classList.toggle('cur',k===cur)});$$('#svDots button').forEach(function(b,k){b.classList.toggle('on',k===cur)});
+  $('#svCur').textContent=cur+1;$('#svPrev').disabled=cur===0;$('#svNext').disabled=cur===SQ.length-1;if(cur===2&&pend){lastKey='';cloud(pend)}}
+ $('#svPrev').addEventListener('click',function(){go(cur-1,true)});$('#svNext').addEventListener('click',function(){go(cur+1)});
+ $('#svDots').addEventListener('click',function(e){var b=e.target.closest('button[data-i]');if(b)go(+b.dataset.i,+b.dataset.i<cur)});
+ addEventListener('keydown',function(e){if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;var r=$('#survey').getBoundingClientRect();if(r.top>innerHeight*.6||r.bottom<innerHeight*.3)return;
+  if(e.key==='ArrowRight'){go(cur+1);e.preventDefault()}else if(e.key==='ArrowLeft'){go(cur-1,true);e.preventDefault()}});
+ go(0);
  mark();poll();connect();setInterval(function(){if(!ws||ws.readyState!==1)poll()},15000);
 })();
 
