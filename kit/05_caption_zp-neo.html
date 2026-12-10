@@ -3,27 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>살짝 떠오름</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#3a4256}</style>
+<title>단단한 그림자 카드</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#eceef3}</style>
 </head>
 <body>
-<!-- 쿼카 모션랩 · 살짝 떠오름 (Soft Rise) -->
-<!-- 글꼴: 프리텐다드 (OFL) · 눈누(noonnu.cc)의 무료 한글 글꼴 -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Noto+Sans+KR:wght@100..900&display=swap">
+<!-- 쿼카 모션랩 · 단단한 그림자 카드 (Hard Shadow Card) -->
+<!-- 글꼴: 프리텐다드 (OFL) · 검은고딕 (OFL) · 눈누(noonnu.cc)의 무료 한글 글꼴 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Noto+Sans+KR:wght@100..900&family=Black+Han+Sans&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<div id="qm-zm-rise" style="width:100%;max-width:calc(100vh * 0.5625)"></div>
+<div id="qm-zp-neo" style="width:100%;max-width:calc(100vh * 0.5625)"></div>
 <script>
 (function () {
   // ① 설정: 여기만 고치면 됩니다
   const CONFIG = {
     images: [],        // 내 이미지 주소. 비워 두면 샘플이 나옵니다
     speed: 1,          // 속도 (1 = 기본, 2 = 두 배)
-    bg: '#3a4256',     // 배경색 ('transparent'로 바꾸면 투명)
-    colors: ['#ffffff', '#eef1f6', '#d5dbe6', '#ff4d8d', '#8a96ae', '#1f3460', '#6e1a2f', '#111111'],   // 색 8개: 밝은 색 → 진한 색 ([3] 자막 강조색, [5] 네이비, [6] 버건디, [7] 글자색)
+    bg: '#eceef3',     // 배경색 ('transparent'로 바꾸면 투명)
+    colors: ['#ffffff', '#eef1f6', '#d5dbe6', '#ff3d84', '#8a96ae', '#1f3460', '#6e1a2f', '#111111'],   // 색 8개: 밝은 색 → 진한 색 ([3] 자막 강조색, [5] 네이비, [6] 버건디, [7] 글자색)
     ratio: '9 / 16'    // 화면 비율 (가로 / 세로)
   };
 
-  // ② 모션: 살짝 떠오름
+  // ② 모션: 단단한 그림자 카드
   function zcKit(api) {
     const clamp = x => Math.max(0, Math.min(1, x));
     const rgb = c => /^#[0-9a-f]{6}$/i.test(c) ? [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)) : [17, 17, 17];
@@ -186,7 +186,9 @@
     return frame;
   }
 
-  function zc1Edge(c, r, a) { return c.k.ring(c.px * (r == null ? 0.045 : r), 'rgba(0,0,0,' + (a == null ? 0.55 : a) + ')') + ',' + c.k.soft(c.px, 0.45); }
+  function zc2Plate(c, parent, r, bg, css) { return c.k.el(parent, `position:absolute;left:0;top:0;box-sizing:border-box;border-radius:${r}px;background:${bg};` + (css || '')); }
+
+  function zc2Fit(e, x, y, w, h) { const s = e.style; s.left = x.toFixed(2) + 'px'; s.top = y.toFixed(2) + 'px'; s.width = Math.max(0, w).toFixed(2) + 'px'; s.height = Math.max(0, h).toFixed(2) + 'px'; }
 
   function qmArt(i, plain) {
     const S = 512, INK = '#15171c', PAPER = '#f3f4f6', WINE = '#6e1a2f', MIST = '#dfe4ee', NAVY = '#1f3460';
@@ -367,19 +369,27 @@
     }
     return made[key] = { cv: cv, url: cv.toDataURL('image/jpeg', 0.86) };
   }
-  function zc1Rise(api) {
-    const LINES = ['포스터도', '세로로 바로', '1~2차시면 충분'];   // 차례로 나오는 자막 (한 칸이 한 덩어리 · / 는 줄바꿈)
+  function zc2Neo(api) {
+    const LINES = ['포스터도 / 세로로 바로', '한글 제목까지 / 또렷하게', '1~2차시면 / 충분해요'];   // 차례로 나오는 자막 (한 칸이 한 덩어리 · / 는 줄바꿈)
     const HOLD = 1.45;   // 한 덩어리가 머무는 시간(초)
-    const POS = 0.86;   // 자막 아래끝 높이 (0 맨 위 ~ 1 맨 아래)
-    const LOOP = 5.1;   // 한 바퀴 길이(초)
+    const POS = 0.9;   // 자막 아래끝 높이 (0 맨 위 ~ 1 맨 아래)
+    const LOOP = 5.4;   // 한 바퀴 길이(초)
     return zcRun(api, LINES, HOLD, POS, LOOP, {
-      font: 'Pretendard Variable', weight: 800, size: 0.07,
-      build(p, c) { p.words.forEach(w => { w.i.style.textShadow = zc1Edge(c); }); },
-      word(w, s, j, p, l, cur, c) {
-        const e = c.k.expo(s / 0.26);
-        w.i.style.opacity = s < 0 ? 0 : Math.min(1, e * 1.3).toFixed(3);
-        w.i.style.transform = `translateY(${((1 - e) * 0.22).toFixed(3)}em)`;
-      }
+      font: 'Pretendard Variable', weight: 400, size: 0.064, shadow: 'none', color: '#111111', wide: 0.7,
+      build(p, c) {
+        const px = c.px * 0.46, py = c.px * 0.3, o = c.px * 0.14;
+        p.card = c.k.el(p.el, `position:absolute;left:${(p.x0 - px).toFixed(1)}px;top:${(p.by - py).toFixed(1)}px;width:${(p.w + px * 2).toFixed(1)}px;height:${(p.h + py * 2).toFixed(1)}px;`);
+        p.shade = zc2Plate(c, p.card, c.px * 0.06, c.accent, `left:${o.toFixed(1)}px;top:${o.toFixed(1)}px;width:100%;height:100%;`);
+        zc2Plate(c, p.card, c.px * 0.06, '#ffffff', `width:100%;height:100%;box-shadow:inset 0 0 0 ${Math.max(2, c.px * 0.04).toFixed(1)}px #111;`);
+        p.el.insertBefore(p.card, p.L.box);
+        p.tilt = p.i % 2 ? 2.2 : -2.2;
+      },
+      draw(p, l, cur, c) {
+        const e = c.k.back(l / 0.34, 1.1), f = c.k.clamp(l / 0.1), tr = `translateY(${(-(1 - c.k.expo(l / 0.3)) * c.px * 1.2).toFixed(2)}px) rotate(${(p.tilt * (0.4 + 0.6 * e) + (1 - e) * p.tilt * 2).toFixed(2)}deg)`;
+        p.card.style.transform = tr; p.L.box.style.transform = tr; p.card.style.opacity = f; p.L.box.style.opacity = f;
+        p.card.style.transformOrigin = p.L.box.style.transformOrigin = '50% 50%';
+      },
+      word(w, s, j, p, l, cur, c) { w.i.style.opacity = s < 0 ? 0.25 : 1; }
     });
   }
 
@@ -596,7 +606,7 @@
     };
   }
 
-  qmEngine(document.getElementById('qm-zm-rise'), CONFIG, zc1Rise);
+  qmEngine(document.getElementById('qm-zp-neo'), CONFIG, zc2Neo);
 })();
 </script>
 </body>

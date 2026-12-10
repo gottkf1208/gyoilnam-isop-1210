@@ -3,27 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>네모 그리기</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#3a4256}</style>
+<title>잡지 띠</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#eceef3}</style>
 </head>
 <body>
-<!-- 쿼카 모션랩 · 네모 그리기 (Hand-drawn Box) -->
-<!-- 글꼴: 프리텐다드 (OFL) · 눈누(noonnu.cc)의 무료 한글 글꼴 -->
+<!-- 쿼카 모션랩 · 잡지 띠 (Magazine Band) -->
+<!-- 글꼴: D2Coding (OFL (네이버)) · 프리텐다드 (OFL) · 눈누(noonnu.cc)의 무료 한글 글꼴 -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Noto+Sans+KR:wght@100..900&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<div id="qm-zk-box-draw" style="width:100%;max-width:calc(100vh * 0.5625)"></div>
+<style>
+@font-face{font-family:'D2Coding';font-style:normal;font-weight:100 900;font-display:swap;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_three@1.0/D2Coding.woff) format('woff')}
+</style>
+<div id="qm-ze-band" style="width:100%;max-width:calc(100vh * 0.5625)"></div>
 <script>
 (function () {
   // ① 설정: 여기만 고치면 됩니다
   const CONFIG = {
     images: [],        // 내 이미지 주소. 비워 두면 샘플이 나옵니다
     speed: 1,          // 속도 (1 = 기본, 2 = 두 배)
-    bg: '#3a4256',     // 배경색 ('transparent'로 바꾸면 투명)
-    colors: ['#ffffff', '#eef1f6', '#d5dbe6', '#ff4d8d', '#8a96ae', '#1f3460', '#6e1a2f', '#111111'],   // 색 8개: 밝은 색 → 진한 색 ([3] 자막 강조색, [5] 네이비, [6] 버건디, [7] 글자색)
+    bg: '#eceef3',     // 배경색 ('transparent'로 바꾸면 투명)
+    colors: ['#ffffff', '#eef1f6', '#d5dbe6', '#ff3d84', '#8a96ae', '#1f3460', '#6e1a2f', '#111111'],   // 색 8개: 밝은 색 → 진한 색 ([3] 자막 강조색, [5] 네이비, [6] 버건디, [7] 글자색)
     ratio: '9 / 16'    // 화면 비율 (가로 / 세로)
   };
 
-  // ② 모션: 네모 그리기
+  // ② 모션: 잡지 띠
   function zcKit(api) {
     const clamp = x => Math.max(0, Math.min(1, x));
     const rgb = c => /^#[0-9a-f]{6}$/i.test(c) ? [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)) : [17, 17, 17];
@@ -185,6 +188,10 @@
     frame.loop = LOOP;
     return frame;
   }
+
+  function zc5Line(c, parent, x, y, w, th, color) { return c.k.el(parent, `position:absolute;left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${w.toFixed(1)}px;height:${(th || Math.max(1.2, c.hair)).toFixed(2)}px;background:${color || '#ffffff'};box-shadow:0 1px 2px rgba(0,0,0,.35);`); }
+
+  function zc5Mono(c, parent, css, text) { return c.k.el(parent, `position:absolute;white-space:nowrap;font:600 ${(c.px * 0.34).toFixed(1)}px/1 'D2Coding',monospace;letter-spacing:.16em;color:#ffffff;text-shadow:${c.k.soft(c.px, 0.6)};` + css, text); }
 
   function qmArt(i, plain) {
     const S = 512, INK = '#15171c', PAPER = '#f3f4f6', WINE = '#6e1a2f', MIST = '#dfe4ee', NAVY = '#1f3460';
@@ -365,26 +372,23 @@
     }
     return made[key] = { cv: cv, url: cv.toDataURL('image/jpeg', 0.86) };
   }
-  function zc3BoxDraw(api) {
-    const LINES = ['AI 다섯 개를 / *한곳에서', '같은 질문에 / 다른 *답변', '모델만 / *바꿔 보기'];   // 차례로 나오는 자막 (한 칸이 한 덩어리 · / 는 줄바꿈 · 어절 앞 *는 네모)
+  function zc5Band(api) {
+    const LINES = ['안전한 / *교육용 AI', '*이솦, / 환영해요', '산타마켓 수업 / *직접 해 봤어요'];   // 차례로 나오는 자막 (한 칸이 한 덩어리 · / 는 줄바꿈 · 어절 앞 *는 기울임)
     const HOLD = 1.3;   // 한 덩어리가 머무는 시간(초)
-    const POS = 0.82;   // 자막 아래끝 높이 (0 맨 위 ~ 1 맨 아래)
+    const POS = 0.4;   // 자막 아래끝 높이 (0 맨 위 ~ 1 맨 아래)
     const LOOP = 5.4;   // 한 바퀴 길이(초)
     return zcRun(api, LINES, HOLD, POS, LOOP, {
-      font: 'Pretendard Variable', weight: 800, size: 0.068, lh: 1.42, gap: 0.34,
+      font: 'Pretendard Variable', weight: 800, size: 0.066, shadow: 'none', lh: 1.3,
       build(p, c) {
-        p.words.forEach((w, j) => {
-          w.i.style.textShadow = c.edge();
-          if (!w.hot) return;
-          const pad = c.px * 0.22, h = p.L.lhPx * 0.92, bw = w.w + pad * 2, o = c.px * 0.08, sw = Math.max(2, c.px * 0.055);
-          w.s = c.k.svg(p.L.rows[w.row].el, 'svg', { width: bw + o * 4, height: h + o * 4, style: `position:absolute;left:${(w.o.offsetLeft + p.L.size * 0.14 - pad - o * 2).toFixed(1)}px;top:${((p.L.lhPx - h) / 2 - o * 2).toFixed(1)}px;overflow:visible;transform:rotate(-1.5deg);filter:drop-shadow(0 1px 2px rgba(0,0,0,.5));` });
-          const x0 = o * 2, y0 = o * 2, d = `M${x0 + o} ${y0 - o * 0.4} L${x0 + bw + o * 0.6} ${y0 + o * 0.3} L${x0 + bw - o * 0.3} ${y0 + h + o * 0.2} L${x0 - o * 0.2} ${y0 + h - o * 0.4} L${x0 + o * 0.2} ${y0 - o * 0.9} L${x0 + o * 2.2} ${y0 - o * 0.6}`;
-          w.p = c.k.svg(w.s, 'path', { d: d, fill: 'none', stroke: c.point, 'stroke-width': sw, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', pathLength: 100, 'stroke-dasharray': '100 100', 'stroke-dashoffset': 100 });
-        });
+        const py = c.px * 0.36;
+        p.band = c.k.el(p.el, `position:absolute;left:0;top:${(p.by - py).toFixed(1)}px;width:${c.W}px;height:${(p.h + py * 2).toFixed(1)}px;background:rgba(10,10,12,.92);transform-origin:0 50%;`);
+        p.el.insertBefore(p.band, p.L.box);
+        p.words.forEach(w => { if (w.hot) w.i.style.transformOrigin = '50% 80%'; });
       },
+      draw(p, l, cur, c) { p.band.style.transform = `scaleX(${c.k.expo(l / 0.4).toFixed(4)})`; },
       word(w, s, j, p, l, cur, c) {
         w.i.style.opacity = s < 0 ? 0 : 1;
-        if (w.p) w.p.setAttribute('stroke-dashoffset', (100 - 100 * c.k.io(s / 0.42)).toFixed(2));
+        if (w.hot) { const e = c.k.out(s / 0.3); w.i.style.transform = `skewX(${(-11 * e).toFixed(2)}deg)`; w.i.style.color = c.k.blend('#ffffff', c.point, e); }
       }
     });
   }
@@ -602,7 +606,7 @@
     };
   }
 
-  qmEngine(document.getElementById('qm-zk-box-draw'), CONFIG, zc3BoxDraw);
+  qmEngine(document.getElementById('qm-ze-band'), CONFIG, zc5Band);
 })();
 </script>
 </body>
