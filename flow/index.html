@@ -347,6 +347,40 @@ body{background:radial-gradient(900px 520px at 85% 0%,rgba(250,196,207,.45),tran
 .gwrap .gs{position:absolute;z-index:3;color:#D9B36A;opacity:.85;animation:tw 3.2s ease-in-out infinite}.gwrap .gs svg{width:100%;height:100%;display:block}
 .gwrap .gs.a{top:-22px;left:-18px;width:26px}.gwrap .gs.b{top:22%;right:-26px;width:16px;animation-delay:-1.1s}.gwrap .gs.c{bottom:-18px;right:16%;width:18px;animation-delay:-2s}
 @media(max-width:760px){.greet{grid-template-columns:1fr}.gwrap{width:min(64vw,250px)}.gwrap .gph{width:100%}}
+
+/* 아이스브레이킹 설문 */
+.sv{display:grid;gap:20px;margin-top:30px}
+.sq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0;border-radius:24px;background:#fff;box-shadow:0 24px 60px -40px rgba(140,20,45,.45),inset 0 0 0 1px var(--line);overflow:hidden}
+.sq-l{padding:30px 32px}.sq-r{padding:26px 30px;background:#FBF6F7;border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.sq .qn{display:inline-block;font-size:12.5px;font-weight:900;letter-spacing:.2em;color:#fff;background:var(--ac);padding:5px 12px;border-radius:999px}
+.sq h3{margin:14px 0 6px;font-size:clamp(21px,2.3vw,26px);font-weight:900;letter-spacing:-.04em}.sq-l>p{margin:0;color:var(--mute);font-size:15px}
+.scale{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin-top:20px}
+.scale button{height:48px;border-radius:12px;border:0;background:var(--soft);box-shadow:inset 0 0 0 1px var(--line);font:inherit;font-size:17px;font-weight:900;color:var(--ink);cursor:pointer;transition:transform .15s,background .2s,color .2s}
+.scale button:hover{transform:translateY(-2px);background:#FDE3E9}.scale button.on{background:var(--ac);color:#fff;box-shadow:0 10px 18px -10px rgba(200,32,61,.8)}
+.scale-k{display:flex;justify-content:space-between;margin-top:8px;font-size:12.5px;color:var(--mute);font-weight:700}
+.bars{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;align-items:end;height:190px}
+.bars div{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.bars i{display:block;width:100%;min-height:3px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#E0405C,#A0122E);transition:height .6s cubic-bezier(.2,.8,.2,1)}
+.bars div.me i{background:linear-gradient(180deg,#16161C,#3C3C47)}
+.bars em{font-style:normal;font-size:12.5px;font-weight:900;color:var(--ac);margin-bottom:4px;font-variant-numeric:tabular-nums}
+.bars span{margin-top:6px;font-size:13px;font-weight:800;color:var(--body)}
+.sv-meta{display:flex;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--mute);font-weight:700}.sv-meta b{color:var(--ink);font-size:18px;font-weight:900}
+.ox{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.ox button{height:110px;border-radius:20px;border:0;background:var(--soft);box-shadow:inset 0 0 0 1px var(--line);color:var(--ac);cursor:pointer;display:grid;place-items:center;transition:transform .15s,background .2s,color .2s}
+.ox button svg{width:54px;height:54px}.ox button[data-o="X"]{color:#16161C}
+.ox button:hover{transform:translateY(-3px)}.ox button.on{background:var(--ac);color:#fff;box-shadow:0 14px 24px -14px rgba(200,32,61,.9)}.ox button[data-o="X"].on{background:#16161C}
+.oxr{display:grid;gap:14px}
+.oxb{position:relative;display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:14px;height:76px;padding:0 20px;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.oxb i{position:absolute;left:0;top:0;bottom:0;width:0;transition:width .7s cubic-bezier(.2,.8,.2,1)}.oxb.o i{background:linear-gradient(90deg,#FBD3DB,#F6A9B8)}.oxb.x i{background:linear-gradient(90deg,#E4E4EA,#C9C9D3)}
+.oxb span,.oxb b,.oxb small{position:relative}.oxb span{font-size:30px;font-weight:900}.oxb.o span{color:var(--ac)}
+.oxb b{font-size:30px;font-weight:900;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.oxb small{font-size:14px;font-weight:800;color:var(--mute)}
+.wform{display:flex;gap:8px;margin-top:20px}.wform input{flex:1;min-width:0;height:50px;padding:0 16px;border-radius:14px;border:0;box-shadow:inset 0 0 0 1.5px var(--line);font:inherit;font-size:16px;background:#fff}.wform input:focus{outline:0;box-shadow:inset 0 0 0 2px var(--ac)}
+.sv-done{margin:10px 0 0;font-size:14px;font-weight:700;color:var(--ac)}
+.cloud{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#2e0c16}
+.cloud iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.cloud-empty{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:rgba(255,255,255,.7);font-size:15px;font-weight:700}
+.sq.wide{grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr)}
+@media(max-width:860px){.sq,.sq.wide{grid-template-columns:1fr}.sq-r{border-left:0;border-top:1px solid var(--line)}.sq-l{padding:24px 22px}.sq-r{padding:22px}.scale{grid-template-columns:repeat(5,minmax(0,1fr))}.bars{height:150px;gap:5px}}
 </style>
 
 <body>
@@ -354,7 +388,7 @@ body{background:radial-gradient(900px 520px at 85% 0%,rgba(250,196,207,.45),tran
 <div class="notice"><div class="wrap"><b>공지</b><span id="noticeTxt">AI 작업실에서 끝내는 연구대회 보고서에 오신 선생님들, 반가워요! 연수가 끝나면 정성 어린 수강 후기 꼭 부탁드려요 : )</span></div></div>
 <header class="top"><div class="wrap">
  <a class="brand" href="#home"><img src="assets/santa-mini.webp" alt=""><span><span class="bf">두목쿼카의 AI 작업실</span><span class="bs">AI 작업실</span></span></a>
- <nav aria-label="바로가기"><a href="#flow">연수 흐름</a><a href="#pad">다루는 것</a><a href="#greet">강사 소개</a><a href="#people">차시 안내</a><a href="#join">수강 후기</a></nav>
+ <nav aria-label="바로가기"><a href="#flow">연수 흐름</a><a href="#survey">설문</a><a href="#pad">다루는 것</a><a href="#greet">강사 소개</a><a href="#people">차시 안내</a><a href="#join">수강 후기</a></nav>
  <button type="button" class="bgm" id="bgm" aria-pressed="false" title="배경음악 켜기" aria-label="배경음악 켜고 끄기"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="bl">음악 켜기</span></button>
  <a class="btn sm" href="#flow">오늘의 흐름</a>
 </div></header>
@@ -420,6 +454,31 @@ body{background:radial-gradient(900px 520px at 85% 0%,rgba(250,196,207,.45),tran
    <div class="now" id="now">지금</div>
    <div class="fbar" id="fbar" aria-hidden="true"></div>
    <div class="slots" id="slots"></div>
+  </div>
+ </div>
+</section>
+
+<section id="survey">
+ <div class="wrap">
+  <span class="kicker reveal">ICE BREAKING</span>
+  <h2 class="sec-h reveal d1">시작 전에 <em>세 가지</em>만 물어볼게요</h2>
+  <p class="sec-p reveal d2">이름은 받지 않아요. 누르는 순간 오른쪽에 모두의 결과가 바로 모여요. 다시 누르면 내 답이 바뀌어요.</p>
+  <div class="sv reveal d2">
+   <div class="sq">
+    <div class="sq-l"><b class="qn">Q1</b><h3>선생님의 AI 활용 점수는?</h3><p>1점부터 10점까지, 스스로 매겨 주세요.</p>
+     <div class="scale" id="svScale"></div><div class="scale-k"><span>이제 막 시작</span><span>매일 쓰는 편</span></div></div>
+    <div class="sq-r"><div class="bars" id="svBars"></div><div class="sv-meta"><span>평균 <b id="svAvg">-</b>점</span><span><b id="svN1">0</b>명 응답</span></div></div>
+   </div>
+   <div class="sq">
+    <div class="sq-l"><b class="qn">Q2</b><h3>나는 연구대회에 입상한 적이 있다</h3><p>O 또는 X를 눌러 주세요.</p>
+     <div class="ox"><button type="button" data-o="O" aria-label="O, 입상한 적 있다"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="13" fill="none" stroke="currentColor" stroke-width="5"/></svg></button><button type="button" data-o="X" aria-label="X, 입상한 적 없다"><svg viewBox="0 0 40 40"><path d="M10 10L30 30M30 10L10 30" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></button></div></div>
+    <div class="sq-r"><div class="oxr"><div class="oxb o"><i id="svOb"></i><span>O</span><b id="svOp">0%</b><small id="svOn">0명</small></div><div class="oxb x"><i id="svXb"></i><span>X</span><b id="svXp">0%</b><small id="svXn">0명</small></div></div></div>
+   </div>
+   <div class="sq wide">
+    <div class="sq-l"><b class="qn">Q3</b><h3>연구대회에 나가는 목적은?</h3><p>짧게 한 낱말이나 한 마디로 적어 주세요.</p>
+     <form class="wform" id="svForm"><input id="svW" maxlength="20" placeholder="예: 수업 기록" autocomplete="off" aria-label="연구대회에 나가는 목적"><button class="btn" type="submit">보내기</button></form><p class="sv-done" id="svDone" hidden></p></div>
+    <div class="sq-r"><div class="cloud"><iframe id="svCloud" title="연구대회에 나가는 목적 낱말 구름" loading="lazy"></iframe><p class="cloud-empty" id="svEmpty">첫 답을 기다리고 있어요</p></div></div>
+   </div>
   </div>
  </div>
 </section>
@@ -695,6 +754,43 @@ var st=$('#santa');st.addEventListener('click',function(){st.classList.remove('h
 (function(){var c=$('#snow'),x=c.getContext('2d'),W,H,D,F;function sz(){D=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;x.setTransform(D,0,0,D,0,0);F=Array.from({length:Math.round(W/16)},function(){return {x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.4+.8,v:Math.random()*.7+.3,d:Math.random()*6.3}})}
  sz();addEventListener('resize',sz);(function fr(){x.clearRect(0,0,W,H);F.forEach(function(f){f.y+=f.v;f.d+=.012;f.x+=Math.sin(f.d)*.45;if(f.y>H+4){f.y=-4;f.x=Math.random()*W}
   x.beginPath();x.arc(f.x,f.y,f.r+1.2,0,6.283);x.fillStyle='rgba(200,32,61,.10)';x.fill();x.beginPath();x.arc(f.x,f.y,f.r,0,6.283);x.fillStyle='rgba(255,255,255,.96)';x.fill()});requestAnimationFrame(fr)})()})();
+
+
+/* ---------- 아이스브레이킹 설문 (실시간) ---------- */
+(function(){
+ var API='https://survey1210.gottkf12087.workers.dev',ROOM=(location.search.match(/[?&]room=([a-z0-9-]+)/)||[])[1]||'live',Q='?room='+ROOM;
+ var CK='qk1210:cid',MK='qk1210:mine:'+ROOM,cid,mine={};
+ try{cid=localStorage.getItem(CK);if(!cid){cid=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());localStorage.setItem(CK,cid)}mine=JSON.parse(localStorage.getItem(MK)||'{}')}catch(e){cid=cid||('t'+Date.now()+Math.random()).replace('.','')}
+ var sc=$('#svScale'),bars=$('#svBars');
+ sc.innerHTML=Array.from({length:10},function(_,i){return '<button type="button" data-s="'+(i+1)+'">'+(i+1)+'</button>'}).join('');
+ bars.innerHTML=Array.from({length:10},function(_,i){return '<div><em>0</em><i style="height:0"></i><span>'+(i+1)+'</span></div>'}).join('');
+ function mark(){$$('#svScale button').forEach(function(b){b.classList.toggle('on',+b.dataset.s===mine.s)});$$('.ox button').forEach(function(b){b.classList.toggle('on',b.dataset.o===mine.o)});
+  $$('#svBars div').forEach(function(d,i){d.classList.toggle('me',mine.s===i+1)});if(mine.w){var d=$('#svDone');d.hidden=false;d.textContent='보낸 답: '+mine.w+' (다시 보내면 바뀌어요)'}}
+ function send(b){b.cid=cid;for(var k in b)if(k!=='cid')mine[k]=b[k];try{localStorage.setItem(MK,JSON.stringify(mine))}catch(e){}mark();
+  return fetch(API+'/answer'+Q,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json()}).then(function(j){if(!ws||ws.readyState!==1)poll()}).catch(function(){})}
+ sc.addEventListener('click',function(e){var b=e.target.closest('button[data-s]');if(b)send({s:+b.dataset.s})});
+ $$('.ox button').forEach(function(b){b.addEventListener('click',function(){send({o:b.dataset.o})})});
+ $('#svForm').addEventListener('submit',function(e){e.preventDefault();var v=$('#svW').value.trim();if(!v)return;send({w:v.slice(0,20)});$('#svW').value=''});
+ /* 낱말 구름: 쿼카 모션랩 '고요한 구름' (wc-quiet-bloom) */
+ var tpl='',lastKey='',lastDraw=0,pend=null,fr=$('#svCloud');
+ fetch('assets/wc-quiet-bloom.html').then(function(r){return r.text()}).then(function(t){tpl=t;if(pend)cloud(pend)});
+ function cloud(words){pend=words;if(!tpl)return;$('#svEmpty').hidden=words.length>0;if(!words.length)return;
+  var key=JSON.stringify(words);if(key===lastKey)return;var wait=lastDraw?Math.max(0,8000-(Date.now()-lastDraw)):0;
+  clearTimeout(cloud.t);cloud.t=setTimeout(function(){lastKey=key;lastDraw=Date.now();
+   var arr=words.map(function(w){return (w[0].replace(/[:'"\\<>]/g,' '))+':'+w[1]});fr.srcdoc=tpl.replace('__WORDS__',JSON.stringify(arr))},wait)}
+ function draw(st){if(!st||!st.score)return;var mx=Math.max.apply(null,st.score.concat([1])),tot=st.score.reduce(function(a,b){return a+b},0),sum=st.score.reduce(function(a,c,i){return a+c*(i+1)},0);
+  $$('#svBars div').forEach(function(d,i){$('i',d).style.height=(st.score[i]/mx*100)+'%';$('em',d).textContent=st.score[i]});
+  $('#svAvg').textContent=tot?(sum/tot).toFixed(1):'-';$('#svN1').textContent=tot;
+  var o=st.ox.O,x=st.ox.X,t=o+x||1;$('#svOb').style.width=(o/t*100)+'%';$('#svXb').style.width=(x/t*100)+'%';
+  $('#svOp').textContent=Math.round(o/t*100)+'%';$('#svXp').textContent=Math.round(x/t*100)+'%';$('#svOn').textContent=o+'명';$('#svXn').textContent=x+'명';
+  cloud(st.words||[])}
+ function poll(){fetch(API+'/state'+Q,{cache:'no-store'}).then(function(r){return r.json()}).then(draw).catch(function(){})}
+ var ws=null,tries=0;
+ function connect(){try{ws=new WebSocket(API.replace(/^http/,'ws')+'/ws'+Q)}catch(e){return}
+  ws.onmessage=function(e){tries=0;try{draw(JSON.parse(e.data))}catch(_){}};
+  ws.onclose=function(){ws=null;setTimeout(connect,Math.min(30000,2000*Math.pow(2,tries++)))}}
+ mark();poll();connect();setInterval(function(){if(!ws||ws.readyState!==1)poll()},15000);
+})();
 
 })();
 </script>
